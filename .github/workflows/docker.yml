@@ -71,8 +71,8 @@ jobs:
           ref: main
           path: jmeos
 
-      - name: Stage the JVM generator JMEOS owns
-        run: cp jmeos/tools/codegen_jvm.py tools/
+      - name: Stage the JVM generator JMEOS owns and its ledgers
+        run: cp jmeos/tools/codegen_jvm.py jmeos/tools/facade-portable-gaps.txt jmeos/tools/sql-surface-gaps.txt tools/
 
       - name: Build + install the JMEOS jar as org.jmeos:meos:1.0
         run: |

@@ -127,6 +127,8 @@
                                 <argument>${settings.localRepository}/org/jmeos/meos/${jmeos.version}/meos-${jmeos.version}.jar</argument>
                                 <argument>--out</argument>
                                 <argument>${project.build.directory}/generated-facades</argument>
+                                <argument>--gaps</argument>
+                                <argument>${project.basedir}/../tools/facade-portable-gaps.txt</argument>
                             </arguments>
                         </configuration>
                     </execution>
@@ -147,6 +149,8 @@
                                 <argument>${settings.localRepository}/org/jmeos/meos/${jmeos.version}/meos-${jmeos.version}.jar</argument>
                                 <argument>--out</argument>
                                 <argument>${project.build.directory}/generated-sql</argument>
+                                <argument>--gaps</argument>
+                                <argument>${project.basedir}/../tools/sql-surface-gaps.txt</argument>
                             </arguments>
                         </configuration>
                     </execution>
