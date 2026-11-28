@@ -86,6 +86,23 @@
     </dependencies>
 
     <build>
+        <resources>
+            <!-- The project version, read by org.mobilitydb.flink.sql.MobilityFlinkVersion -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>mobilityflink/version.properties</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>mobilityflink/version.properties</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <plugins>
             <!-- Generate the org.mobilitydb.meos.MeosOps* streaming facades from the installed
                  JMEOS jar's surface at build time (into target/, never committed). -->

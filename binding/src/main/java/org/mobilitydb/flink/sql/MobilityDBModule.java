@@ -71,6 +71,7 @@ public final class MobilityDBModule implements Module {
     private MobilityDBModule() {
         Map<String, Class<? extends UserDefinedFunction>> functions = new LinkedHashMap<>();
         MobilityFlinkSql.registerAll(recorder(functions));
+        MobilityFlinkVersion.registerAll(recorder(functions));
         Map<String, Class<? extends UserDefinedFunction>> normalized = new LinkedHashMap<>();
         for (Map.Entry<String, Class<? extends UserDefinedFunction>> e : functions.entrySet()) {
             if (normalized.put(e.getKey().toLowerCase(Locale.ROOT), e.getValue()) != null) {
