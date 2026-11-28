@@ -36,10 +36,13 @@ jobs:
     timeout-minutes: 120
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Name git's default branch
+        run: git config --global init.defaultBranch main
+
+      - uses: actions/checkout@v7
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
@@ -62,7 +65,7 @@ jobs:
           echo "LD_LIBRARY_PATH=/usr/local/lib" >> "$GITHUB_ENV"
 
       - name: Check out JMEOS at main
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: MobilityDB/JMEOS
           ref: main
