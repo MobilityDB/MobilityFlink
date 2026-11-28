@@ -38,7 +38,9 @@ import org.apache.flink.util.CloseableIterator;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The SQL surface in a table environment that runs `LOAD MODULE mobilitydb` and never calls
@@ -63,6 +65,7 @@ class MobilityDBModuleTest {
     private static TableEnvironment registered() {
         TableEnvironment env = TableEnvironment.create(EnvironmentSettings.inStreamingMode());
         MobilityFlinkSql.registerAll(env);
+        MobilityFlinkVersion.registerAll(env);
         return env;
     }
 
@@ -118,6 +121,19 @@ class MobilityDBModuleTest {
         env.executeSql("USE MODULES mobilitydb, core");
         assertThrows(Exception.class, () -> column(env, "SELECT lower(floatspanFromText('[1, 3]'))"));
         assertEquals(List.of(1.0), column(env, "SELECT spanLower(floatspanFromText('[1, 3]'))"));
+    }
+
+    // The binding answers its own version under its own name, and the MEOS it links under MEOS's
+    // name; laid out as #theLoadedModuleAnswersWithoutRegisterAll.
+    @Test
+    void theModuleAnswersTheVersionOfMobilityFlinkAndOfMeos() throws Exception {
+        TableEnvironment env = loaded();
+        String version = (String) column(env, "SELECT mobilityflinkVersion()").get(0);
+        assertTrue(version.startsWith("MobilityFlink "));
+        assertFalse(version.contains("${"));
+        assertTrue(((String) column(env, "SELECT meosVersion()").get(0)).startsWith("MEOS "));
+        assertEquals(List.of(version + ", " + column(env, "SELECT meosFullVersion()").get(0)),
+                column(env, "SELECT mobilityflinkFullVersion()"));
     }
 
     @Test
