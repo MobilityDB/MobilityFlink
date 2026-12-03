@@ -107,7 +107,7 @@ stash_q8_files() {
     mv "$f" "${f}.bak"
     Q8_STASHED+=("$f")
     warn "Temporarily excluded from the compilation : $f"
-  done < <(grep -rl --include="*.java" -Z "temporal_ext_kalman_filter" src/ 2>/dev/null || true)
+  done < <(grep -rl --include="*.java" -Z "temporal_extended_kalman_filter" src/ 2>/dev/null || true)
 }
 
 restore_q8_files() {
@@ -122,7 +122,7 @@ echo ""
 info "Step 1/3: Build Maven (mvn clean package) ..."
 
 if [[ "$QUERY_NUM" != "8" ]]; then
-  info "Temporarily masking Query8 files (temporal_ext_kalman_filter not available before the patch)..."
+  info "Temporarily masking Query8 files (temporal_extended_kalman_filter not available before the patch)..."
   stash_q8_files
   if [[ ${#Q8_STASHED[@]} -eq 0 ]]; then
     warn "No Query8 files found to mask."

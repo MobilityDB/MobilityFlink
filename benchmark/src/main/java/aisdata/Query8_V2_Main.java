@@ -32,14 +32,14 @@ import org.mobilitydb.meos.TemporalPoints;
  * Query 8 V2 - Trajectory Denoising with MEOS native EKF (AIS dataset)
  *
  * <p>Uses the Extended Kalman Filter implemented natively in MEOS via
- * {@code temporal_ext_kalman_filter()}, a public entry of {@code meos.h} that
+ * {@code temporal_extended_kalman_filter()}, a public entry of {@code meos.h} that
  * the generated JMEOS surface carries.
  *
  * <p>Original MobilityNebula pseudocode:
  * <pre>
  *   Query::from(GPS)
  *     .window(TumblingWindow::of(EventTime(ts), Seconds(10)))          // Line 2
- *     .apply(temporal_ext_kalman_filter(                               // Line 3
+ *     .apply(temporal_extended_kalman_filter(                               // Line 3
  *         temporal_sequence(lon, lat, ts),
  *         gate=3.0, q=0.01, variance=1.0, dropOutliers=false));
  * </pre>
@@ -187,9 +187,9 @@ public class Query8_V2_Main {
             }
 
             // 5. Apply MEOS native Extended Kalman Filter.
-            Pointer cleanedSeq = GeneratedFunctions.temporal_ext_kalman_filter(rawSeq, gate, q, r, dropOutliers);
+            Pointer cleanedSeq = GeneratedFunctions.temporal_extended_kalman_filter(rawSeq, gate, q, r, dropOutliers);
             if (cleanedSeq == null) {
-                log.warn("[EKF-V2] temporal_ext_kalman_filter returned null for MMSI={} "
+                log.warn("[EKF-V2] temporal_extended_kalman_filter returned null for MMSI={} "
                         + "(window too small?). Falling back to raw.", mmsi);
                 cleanedSeq = rawSeq;
             }

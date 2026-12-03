@@ -45,7 +45,7 @@ import types.temporal.TInterpolation;
  * <pre>
  *   Query::from(GPS)
  *     .window(TumblingWindow::of(EventTime(ts), Seconds(10)))          // Line 2
- *     .apply(temporal_ext_kalman_filter(                               // Line 3
+ *     .apply(temporal_extended_kalman_filter(                               // Line 3
  *         temporal_sequence(lon, lat, ts),
  *         gate=3.0, q=0.01, variance=1.0, dropOutliers=false));
  * </pre>
