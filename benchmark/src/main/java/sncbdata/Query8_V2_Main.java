@@ -32,7 +32,7 @@ import org.mobilitydb.meos.TemporalPoints;
  * Query 8 V2 - Trajectory Denoising with MEOS native EKF (SNCB dataset)
  *
  * <p>Uses the Extended Kalman Filter implemented natively in MEOS via
- * {@code temporal_ext_kalman_filter()}, a public entry of {@code meos.h} that
+ * {@code temporal_extended_kalman_filter()}, a public entry of {@code meos.h} that
  * the generated JMEOS surface carries.
  * This replaces the Apache Commons Math Kalman Filter used in V1.
  *
@@ -40,7 +40,7 @@ import org.mobilitydb.meos.TemporalPoints;
  * <pre>
  *   Query::from(GPS)
  *     .window(TumblingWindow::of(EventTime(ts), Seconds(10)))          // Line 2
- *     .apply(temporal_ext_kalman_filter(                               // Line 3
+ *     .apply(temporal_extended_kalman_filter(                               // Line 3
  *         temporal_sequence(lon, lat, ts),
  *         gate=3.0, q=0.01, variance=1.0, dropOutliers=false));
  * </pre>
@@ -57,7 +57,7 @@ import org.mobilitydb.meos.TemporalPoints;
  * <h2>Build requirement</h2>
  * <p>Requires {@code libmeos.so} compiled from {@code MobilityDB/MobilityDB}
  * fork (branch {@code master}) and {@code GeneratedFunctions.java} patched to expose
- * {@code temporal_ext_kalman_filter}, both handled by {@code Dockerfile.q8v2}.
+ * {@code temporal_extended_kalman_filter}, both handled by {@code Dockerfile.q8v2}.
  *
  * <p><b>HOW TO RUN:</b>
  * {@code docker compose -f docker-compose-q8v2.yml up --build}
@@ -210,14 +210,14 @@ public class Query8_V2_Main {
             }
 
             // 4. Apply MEOS native Extended Kalman Filter.
-            //    temporal_ext_kalman_filter(temp, gate, q, r, drop_outliers)
+            //    temporal_extended_kalman_filter(temp, gate, q, r, drop_outliers)
             //    - gate : Mahalanobis threshold
             //    - q    : process noise spectral density
             //    - r    : measurement noise variance
             //    Returns a new Temporal* (cleaned tgeompoint sequence/set).
-            Pointer cleanedSeq = GeneratedFunctions.temporal_ext_kalman_filter(rawSeq, gate, q, r, dropOutliers);
+            Pointer cleanedSeq = GeneratedFunctions.temporal_extended_kalman_filter(rawSeq, gate, q, r, dropOutliers);
             if (cleanedSeq == null) {
-                log.warn("[EKF-V2] temporal_ext_kalman_filter returned null for DeviceID={} "
+                log.warn("[EKF-V2] temporal_extended_kalman_filter returned null for DeviceID={} "
                         + "(window may be too small). Falling back to raw.", deviceId);
                 cleanedSeq = rawSeq;
             }

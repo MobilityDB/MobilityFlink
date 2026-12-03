@@ -76,13 +76,13 @@ import types.temporal.TInterpolation;
  * <pre>
  *   Query::from(GPS)
  *     .window(TumblingWindow::of(EventTime(ts), Seconds(10)))              // Line 2
- *     .apply(temporal_ext_kalman_filter(                                   // Line 3
+ *     .apply(temporal_extended_kalman_filter(                                   // Line 3
  *         temporal_sequence(lon, lat, ts),
  *         gate=3.0, q=0.01, variance=1.0, dropOutliers=false));
  * </pre>
  *
  * <h2>MEOS availability note</h2>
- * <p>{@code temporal_ext_kalman_filter} is described in the article but is not yet exposed
+ * <p>{@code temporal_extended_kalman_filter} is described in the article but is not yet exposed
  * in MEOS nor in the public JMEOS bindings. It is implemented here in pure Java using the standard
  * Kalman Filter formulation from Apache Commons Math3.
  *
@@ -209,7 +209,7 @@ public class Query8_Main {
             //                              Each vessel's GPS stream is smoothed separately.
             //   window(Tumbling 10s)     → collect 10 seconds of events.
             //   process(EKFWindowFn)     → 1. temporal_sequence : sort events by timestamp.
-            //                              2. temporal_ext_kalman_filter : run EKF.
+            //                              2. temporal_extended_kalman_filter : run EKF.
             //                              3. Emit raw + smoothed trajectories as EWKT.
             source
                     .keyBy(AISData::getMmsi)
@@ -309,7 +309,7 @@ public class Query8_Main {
          *
          * <ol>
          *   <li>{@code temporal_sequence}: collect and sort events by timestamp.</li>
-         *   <li>{@code temporal_ext_kalman_filter}: project to ENU, run EKF, reproject.</li>
+         *   <li>{@code temporal_extended_kalman_filter}: project to ENU, run EKF, reproject.</li>
          *   <li>Build raw and smoothed {@code tgeogpoint} sequences via MEOS and emit EWKT.</li>
          * </ol>
          */
@@ -343,7 +343,7 @@ public class Query8_Main {
                         originLat, originLon);
             }
 
-            // Step 2: temporal_ext_kalman_filter
+            // Step 2: temporal_extended_kalman_filter
             // Run the Kalman Filter over the ENU positions. Returns the same number
             // of positions but smoothed: GPS noise is attenuated, the trajectory is
             // more continuous and physically consistent with the motion model.
