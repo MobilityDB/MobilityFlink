@@ -237,10 +237,11 @@ class GeneratedSqlSurfaceTest {
     @Test
     void setReturningRowsUnfoldThroughCrossJoinUnnest() throws Exception {
         // A set-returning function answers its rows as an array, which CROSS JOIN UNNEST
-        // unfolds: setUnnest over a set, temporalUnnest over a temporal value.
+        // unfolds: setUnnest over a set, temporalUnnest over a temporal value. A query states
+        // no order of its rows without ORDER BY, so each comparison sorts them first.
         String one = "(VALUES (1)) AS s(x) CROSS JOIN UNNEST(";
         List<Row> elems = rows("SELECT v FROM " + one + "setUnnest(setMake(ARRAY[3, 1, 2]))) AS u(v)");
-        assertEquals(List.of(1, 2, 3), elems.stream().map(r -> r.getField(0)).toList());
+        assertEquals(List.of(1, 2, 3), elems.stream().map(r -> (Integer) r.getField(0)).sorted().toList());
         // temporalUnnest of a tint: one row per distinct value, with the time it holds that value
         String tint = "tintFromHexWKB('" + TInt.encode(GeneratedFunctions.tint_in(
                 "[1@2020-01-01 00:00:00+00, 2@2020-01-02 00:00:00+00, 1@2020-01-03 00:00:00+00]"))
