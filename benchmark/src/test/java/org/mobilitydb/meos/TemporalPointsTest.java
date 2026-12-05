@@ -33,7 +33,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import jnr.ffi.Pointer;
 import org.junit.jupiter.api.Test;
-import types.temporal.TInterpolation;
+import functions.interpType;
 
 /**
  * Checks that the temporal points of the benchmark events keep the time of their event, to
@@ -69,7 +69,7 @@ class TemporalPointsTest {
         Pointer seq = TemporalPoints.sequence(List.of(
                 TemporalPoints.tgeogpointInst(4.3658, 50.6456, EVENT_MS),
                 TemporalPoints.tgeogpointInst(4.3659, 50.6457, EVENT_MS + 500)),
-                TInterpolation.DISCRETE);
+                interpType.DISCRETE);
         assertNotNull(seq);
         assertEquals(2, GeneratedFunctions.temporal_num_instants(seq));
         assertEquals(OffsetDateTime.parse("2024-08-01T13:52:28.623Z"),

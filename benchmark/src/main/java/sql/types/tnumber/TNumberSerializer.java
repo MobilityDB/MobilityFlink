@@ -3,7 +3,7 @@ package sql.types.tnumber;
 import org.apache.flink.api.common.typeutils.TypeSerializer;
 import org.apache.flink.core.memory.DataInputView;
 import org.apache.flink.core.memory.DataOutputView;
-import types.basic.tnumber.TNumber;
+import types.TNumber;
 
 import java.io.IOException;
 

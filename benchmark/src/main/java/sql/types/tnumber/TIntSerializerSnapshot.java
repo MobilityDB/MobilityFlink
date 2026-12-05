@@ -1,6 +1,6 @@
 package sql.types.tnumber;
 
-import types.basic.tint.TInt;
+import types.TInt;
 
 public class TIntSerializerSnapshot
         extends TNumberSerializerSnapshot<TInt> {

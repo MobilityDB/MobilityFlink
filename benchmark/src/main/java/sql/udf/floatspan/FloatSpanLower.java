@@ -8,12 +8,12 @@ import org.apache.flink.table.types.inference.TypeStrategies;
 import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.DataType;
 import sql.types.floatspan.FloatSpanSerializer;
-import types.collections.number.FloatSpan;
+import types.FloatSpan;
 
 public class FloatSpanLower extends ScalarFunction {
 
     public Float eval(FloatSpan s) {
-        return s == null ? null : s.lower();
+        return s == null ? null : (float) s.lower();
     }
 
     @Override

@@ -7,7 +7,7 @@ import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import sql.types.floatspan.FloatSpanSerializer;
-import types.collections.number.FloatSpan;
+import types.FloatSpan;
 
 public class FloatSpanContains extends ScalarFunction {
     public Boolean eval( FloatSpan s, FloatSpan other) throws Exception {

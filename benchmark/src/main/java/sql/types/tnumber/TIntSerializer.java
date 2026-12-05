@@ -1,8 +1,7 @@
 package sql.types.tnumber;
 
 import org.apache.flink.api.common.typeutils.TypeSerializerSnapshot;
-import types.basic.tint.TInt;
-import types.basic.tint.TIntInst;
+import types.TInt;
 
 public class TIntSerializer extends TNumberSerializer<TInt> {
 
@@ -10,12 +9,12 @@ public class TIntSerializer extends TNumberSerializer<TInt> {
 
     @Override
     protected String serialize(TInt value) {
-        return value.as_wkt(); // tint_out via JMEOS
+        return value.out(0); // temporal_out via JMEOS
     }
 
     @Override
     protected TInt deserialize(String text) {
-        return new TIntInst(text); // tint_in via JMEOS
+        return TInt.fromText(text); // tint_in via JMEOS
     }
 
     @Override

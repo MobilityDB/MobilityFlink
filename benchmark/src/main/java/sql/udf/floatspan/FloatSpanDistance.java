@@ -7,11 +7,11 @@ import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import sql.types.floatspan.FloatSpanSerializer;
-import types.collections.number.FloatSpan;
+import types.FloatSpan;
 
 public class FloatSpanDistance extends ScalarFunction {
     public Float eval(FloatSpan a, FloatSpan b) throws Exception {
-        return a == null || b == null ? null : a.distance(b);
+        return a == null || b == null ? null : (float) a.distance(b);
     }
 
     @Override

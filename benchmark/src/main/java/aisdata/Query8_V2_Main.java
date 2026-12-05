@@ -25,7 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import functions.GeneratedFunctions;
-import types.temporal.TInterpolation;
+import functions.interpType;
 import org.mobilitydb.meos.TemporalPoints;
 
 /**
@@ -148,7 +148,7 @@ public class Query8_V2_Main {
                 Pointer seedArray = Memory.allocate(runtime, Long.BYTES);
                 seedArray.putPointer(0, inst);
                 Pointer singleSeq = GeneratedFunctions.tsequence_make(
-                        seedArray, 1, true, true, TInterpolation.LINEAR.getValue(), true);
+                        seedArray, 1, true, true, interpType.LINEAR.getValue(), true);
                 if (singleSeq == null) return;
                 String result = String.format(
                         "[EKF-V2][Q8] MMSI=%-12d | points=1 | EKF skipped (single point)"
@@ -180,7 +180,7 @@ public class Query8_V2_Main {
                 ptrArray.putPointer((long) i * Long.BYTES, instants.get(i));
             }
             Pointer rawSeq = GeneratedFunctions.tsequence_make(
-                    ptrArray, instants.size(), true, true, TInterpolation.LINEAR.getValue(), true);
+                    ptrArray, instants.size(), true, true, interpType.LINEAR.getValue(), true);
             if (rawSeq == null) {
                 log.error("[EKF-V2] tsequence_make returned null for MMSI={}", mmsi);
                 return;

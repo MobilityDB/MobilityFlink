@@ -4,7 +4,7 @@ import org.apache.flink.api.common.typeutils.TypeSerializer;
 import org.apache.flink.api.common.typeutils.TypeSerializerSnapshot;
 import org.apache.flink.core.memory.DataInputView;
 import org.apache.flink.core.memory.DataOutputView;
-import types.boxes.TBox;
+import types.TBox;
 
 import java.io.IOException;
 
@@ -19,7 +19,7 @@ public class TBoxSerializer extends TypeSerializer<TBox> {
 
     @Override
     public TBox deserialize(DataInputView source) throws IOException {
-        return new TBox(source.readUTF()); // tbox_in
+        return TBox.fromText(source.readUTF()); // tbox_in
     }
 
     @Override
@@ -29,7 +29,7 @@ public class TBoxSerializer extends TypeSerializer<TBox> {
 
     @Override
     public TBox copy(TBox from) {
-        return new TBox(from.toString()); // round-trip, never copy pointer
+        return TBox.fromText(from.toString()); // round-trip, never copy pointer
     }
 
     @Override

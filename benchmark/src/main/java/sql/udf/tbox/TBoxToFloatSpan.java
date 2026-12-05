@@ -5,15 +5,15 @@ import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.*;
 import sql.types.floatspan.FloatSpanSerializer;
 import sql.types.tbox.TBoxSerializer;
-import types.boxes.TBox;
-import types.collections.number.FloatSpan;
+import types.TBox;
+import types.FloatSpan;
 
 public class TBoxToFloatSpan extends ScalarFunction {
 
     public FloatSpan eval(TBox b) {
         if (b == null) return null;
         try {
-            return b.has_x() ? b.to_floatspan() : null;
+            return b.hasX() ? (FloatSpan) b.toFloatspan() : null;
         } catch (Exception e) {
             return null;  // time-only box → null instead of crash
         }

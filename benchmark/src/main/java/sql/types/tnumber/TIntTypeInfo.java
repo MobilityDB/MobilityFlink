@@ -1,7 +1,7 @@
 package sql.types.tnumber;
 
 import org.apache.flink.api.common.typeutils.TypeSerializer;
-import types.basic.tint.TInt;
+import types.TInt;
 
 public class TIntTypeInfo extends TNumberTypeInfo<TInt> {
 

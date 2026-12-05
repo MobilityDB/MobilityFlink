@@ -5,12 +5,12 @@ import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.*;
 import org.apache.flink.table.api.DataTypes;
 import sql.types.tnumber.TFloatSerializer;
-import types.basic.tfloat.TFloat;
+import types.TFloat;
 
 public class TFloatToString extends ScalarFunction {
 
     public String eval(TFloat t) {
-        return t == null ? null : t.as_wkt(6);
+        return t == null ? null : t.out(6);
     }
 
     @Override

@@ -4,7 +4,7 @@ import org.apache.flink.api.common.typeutils.TypeSerializer;
 import org.apache.flink.api.common.typeutils.TypeSerializerSnapshot;
 import org.apache.flink.core.memory.DataInputView;
 import org.apache.flink.core.memory.DataOutputView;
-import types.boxes.STBox;
+import types.STBox;
 
 import java.io.IOException;
 
@@ -14,12 +14,12 @@ public class STBoxSerializer extends TypeSerializer<STBox> {
 
     @Override
     public void serialize(STBox value, DataOutputView target) throws IOException {
-        target.writeUTF(value.toString(6)); // Stbox_out
+        target.writeUTF(value.out(6)); // Stbox_out
     }
 
     @Override
     public STBox deserialize(DataInputView source) throws IOException {
-        return new STBox(source.readUTF()); // Stbox_in
+        return STBox.fromText(source.readUTF()); // Stbox_in
     }
 
     @Override
@@ -29,7 +29,7 @@ public class STBoxSerializer extends TypeSerializer<STBox> {
 
     @Override
     public STBox copy(STBox from) {
-        return new STBox(from.toString(6)); // round-trip, never copy pointer
+        return STBox.fromText(from.out(6)); // round-trip, never copy pointer
     }
 
     @Override

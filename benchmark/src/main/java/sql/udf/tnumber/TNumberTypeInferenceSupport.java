@@ -4,8 +4,8 @@ import org.apache.flink.table.api.DataTypes;
 import org.apache.flink.table.types.DataType;
 import sql.types.tnumber.TFloatSerializer;
 import sql.types.tnumber.TIntSerializer;
-import types.basic.tfloat.TFloat;
-import types.basic.tint.TInt;
+import types.TFloat;
+import types.TInt;
 
 public final class TNumberTypeInferenceSupport {
 

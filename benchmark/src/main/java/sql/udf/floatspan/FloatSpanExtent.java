@@ -9,7 +9,7 @@ import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import sql.types.floatspan.FloatSpanSerializer;
-import types.collections.number.FloatSpan;
+import types.FloatSpan;
 
 public class FloatSpanExtent
         extends AggregateFunction<FloatSpan, FloatSpanExtent.Accumulator> {
@@ -26,22 +26,22 @@ public class FloatSpanExtent
     public void accumulate(Accumulator acc, FloatSpan span) {
         if (span == null) return;
         if (acc.currentSpanWkt == null) {
-            acc.currentSpanWkt = span.toString(6);
+            acc.currentSpanWkt = span.out(6);
             return;
         }
         // rebuild current span from WKT
-        FloatSpan current = new FloatSpan(acc.currentSpanWkt);
+        FloatSpan current = FloatSpan.fromText(acc.currentSpanWkt);
         Pointer result = GeneratedFunctions.span_extent_transfn(
-                current.get_inner(),
-                span.get_inner()
+                current.getInner(),
+                span.getInner()
         );
-        acc.currentSpanWkt = new FloatSpan(result).toString(6);
+        acc.currentSpanWkt = new FloatSpan(result).out(6);
     }
 
     @Override
     public FloatSpan getValue(Accumulator acc) {
         if (acc.currentSpanWkt == null) return null;
-        return new FloatSpan(acc.currentSpanWkt);
+        return FloatSpan.fromText(acc.currentSpanWkt);
     }
 
     @Override

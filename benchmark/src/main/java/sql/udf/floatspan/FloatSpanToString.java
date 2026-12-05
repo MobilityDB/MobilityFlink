@@ -5,12 +5,12 @@ import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.*;
 import org.apache.flink.table.api.DataTypes;
 import sql.types.floatspan.FloatSpanSerializer;
-import types.collections.number.FloatSpan;
+import types.FloatSpan;
 
 public class FloatSpanToString extends ScalarFunction {
 
     public String eval(FloatSpan s) {
-        return s == null ? null : s.toString(6);
+        return s == null ? null : s.out(6);
     }
 
     @Override

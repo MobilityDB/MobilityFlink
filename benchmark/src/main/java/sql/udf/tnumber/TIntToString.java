@@ -5,12 +5,12 @@ import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.*;
 import org.apache.flink.table.api.DataTypes;
 import sql.types.tnumber.TIntSerializer;
-import types.basic.tint.TInt;
+import types.TInt;
 
 public class TIntToString extends ScalarFunction {
 
     public String eval(TInt t) {
-        return t == null ? null : t.as_wkt();
+        return t == null ? null : t.out(0);
     }
 
     @Override

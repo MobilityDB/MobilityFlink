@@ -10,7 +10,7 @@ import org.apache.flink.table.api.bridge.java.StreamTableEnvironment;
 import org.apache.flink.types.Row;
 import sql.types.stbox.STBoxSerializer;
 import sql.types.stbox.STBoxTypeInfo;
-import types.boxes.STBox;
+import types.STBox;
 
 import java.util.Arrays;
 import functions.GeneratedFunctions;
@@ -25,10 +25,10 @@ public class STBoxSQLTest {
         StreamTableEnvironment tEnv = MobilityFlinkSQL.create(env);
 
         var boxes = Arrays.asList(
-                Row.of(1L, new STBox("STBOX XT(((1.5,2.5),(3.3,4.4)),[2020-06-01,2020-06-05])")),
-                Row.of(2L, new STBox("STBOX XT(((5.5,6.5),(8.5,9.5)),[2020-06-03,2020-06-10])")),
-                Row.of(3L, new STBox("STBOX X((0.5,0.5),(10.5,10.5))")),  // space-only
-                Row.of(4L, new STBox("STBOX T([2020-06-01,2020-06-05])"))   // time-only
+                Row.of(1L, STBox.fromText("STBOX XT(((1.5,2.5),(3.3,4.4)),[2020-06-01,2020-06-05])")),
+                Row.of(2L, STBox.fromText("STBOX XT(((5.5,6.5),(8.5,9.5)),[2020-06-03,2020-06-10])")),
+                Row.of(3L, STBox.fromText("STBOX X((0.5,0.5),(10.5,10.5))")),  // space-only
+                Row.of(4L, STBox.fromText("STBOX T([2020-06-01,2020-06-05])"))   // time-only
         );
 
         var stream = env.fromCollection(

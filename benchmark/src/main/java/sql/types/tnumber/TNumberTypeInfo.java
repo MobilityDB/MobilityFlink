@@ -3,7 +3,7 @@ package sql.types.tnumber;
 import org.apache.flink.api.common.serialization.SerializerConfig;
 import org.apache.flink.api.common.typeinfo.TypeInformation;
 import org.apache.flink.api.common.typeutils.TypeSerializer;
-import types.basic.tnumber.TNumber;
+import types.TNumber;
 
 public abstract class TNumberTypeInfo<T extends TNumber>
         extends TypeInformation<T> {

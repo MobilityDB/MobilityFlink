@@ -5,7 +5,7 @@ import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import sql.types.tbox.TBoxSerializer;
-import types.boxes.TBox;
+import types.TBox;
 
 public class TBoxTypeInferenceSupport {
     static TypeInference tboxToBoolean() {

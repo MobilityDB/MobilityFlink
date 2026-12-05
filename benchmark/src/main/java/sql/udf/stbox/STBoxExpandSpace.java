@@ -8,18 +8,18 @@ import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import sql.types.stbox.STBoxSerializer;
-import types.boxes.STBox;
+import types.STBox;
 
 public class STBoxExpandSpace extends ScalarFunction {
 
     // stbox + integer → stbox
     public STBox eval(STBox a, Integer distance) throws Exception {
-        return a == null || distance == null ? null : a.expand_numerical(distance);
+        return a == null || distance == null ? null : a.expandSpace((double) distance.floatValue());
     }
 
     // stbox + float → stbox
     public STBox eval(STBox a, Float distance) throws Exception {
-        return a == null || distance == null ? null : a.expand_numerical(distance);
+        return a == null || distance == null ? null : a.expandSpace((double) distance.floatValue());
     }
 
     @Override

@@ -1,6 +1,6 @@
 package sql.types.tnumber;
 
-import types.basic.tfloat.TFloat;
+import types.TFloat;
 
 public class TFloatSerializerSnapshot
         extends TNumberSerializerSnapshot<TFloat> {

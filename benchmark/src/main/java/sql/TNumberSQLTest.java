@@ -12,10 +12,8 @@ import sql.types.tnumber.TFloatSerializer;
 import sql.types.tnumber.TFloatTypeInfo;
 import sql.types.tnumber.TIntSerializer;
 import sql.types.tnumber.TIntTypeInfo;
-import types.basic.tfloat.TFloat;
-import types.basic.tfloat.TFloatSeq;
-import types.basic.tint.TInt;
-import types.basic.tint.TIntSeq;
+import types.TFloat;
+import types.TInt;
 
 import java.util.Arrays;
 
@@ -31,9 +29,9 @@ public class TNumberSQLTest {
         // Interpolated float sequences representing sensor readings over time
         // Linear [] in order to support derivative() and round() functions
         var floats = Arrays.asList(
-                Row.of(1L, new TFloatSeq("[1.5@2020-06-01, 3.0@2020-06-02, 2.5@2020-06-03]")),
-                Row.of(2L, new TFloatSeq("[4.0@2020-06-01, 4.5@2020-06-02, 5.0@2020-06-03]")),
-                Row.of(3L, new TFloatSeq("[10.9@2020-06-01, 7.2@2020-06-02, 3.8@2020-06-03]"))
+                Row.of(1L, TFloat.fromText("[1.5@2020-06-01, 3.0@2020-06-02, 2.5@2020-06-03]")),
+                Row.of(2L, TFloat.fromText("[4.0@2020-06-01, 4.5@2020-06-02, 5.0@2020-06-03]")),
+                Row.of(3L, TFloat.fromText("[10.9@2020-06-01, 7.2@2020-06-02, 3.8@2020-06-03]"))
         );
 
         var floatStream = env.fromCollection(
@@ -49,9 +47,9 @@ public class TNumberSQLTest {
 
         // ── TInt test data ────────────────────────────────────────────────
         var ints = Arrays.asList(
-                Row.of(1L, new TIntSeq("{1@2020-06-01, 3@2020-06-02, 2@2020-06-03}")),
-                Row.of(2L, new TIntSeq("{4@2020-06-01, 4@2020-06-02, 5@2020-06-03}")),
-                Row.of(3L, new TIntSeq("{10@2020-06-01, 7@2020-06-02, 3@2020-06-03}"))
+                Row.of(1L, TInt.fromText("{1@2020-06-01, 3@2020-06-02, 2@2020-06-03}")),
+                Row.of(2L, TInt.fromText("{4@2020-06-01, 4@2020-06-02, 5@2020-06-03}")),
+                Row.of(3L, TInt.fromText("{10@2020-06-01, 7@2020-06-02, 3@2020-06-03}"))
         );
 
         var intStream = env.fromCollection(

@@ -7,14 +7,14 @@ import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import sql.types.stbox.STBoxSerializer;
-import types.boxes.STBox;
+import types.STBox;
 
 public class STBoxYMin extends ScalarFunction {
 
     public Float eval(STBox s) {
         if (s == null) return null;
         try {
-            return s.has_xy() ? s.xmin() : null;
+            return s.hasX() ? s.xMin().floatValue() : null;
         } catch (Exception e) {
             return null;
         }

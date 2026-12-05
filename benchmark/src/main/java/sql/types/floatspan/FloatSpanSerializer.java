@@ -4,7 +4,7 @@ import org.apache.flink.api.common.typeutils.TypeSerializer;
 import org.apache.flink.api.common.typeutils.TypeSerializerSnapshot;
 import org.apache.flink.core.memory.DataInputView;
 import org.apache.flink.core.memory.DataOutputView;
-import types.collections.number.FloatSpan;
+import types.FloatSpan;
 
 import java.io.IOException;
 
@@ -13,18 +13,18 @@ public class FloatSpanSerializer extends TypeSerializer<FloatSpan> {
     public static final FloatSpanSerializer INSTANCE = new FloatSpanSerializer();
 
     // --- Serialization boundary: the ONLY place FloatSpan crosses the JVM boundary ---
-    // FloatSpan(String) calls floatspan_in via JMEOS
-    // toString(6)       calls floatspan_out via JMEOS
+    // FloatSpan.fromText calls floatspan_in via JMEOS
+    // out(6)             calls span_out via JMEOS
     // No Java object serialization, no native pointer copying.
 
     @Override
     public void serialize(FloatSpan value, DataOutputView target) throws IOException {
-        target.writeUTF(value.toString(6)); // floatspan_out → e.g. "[2.5, 5.21]"
+        target.writeUTF(value.out(6)); // span_out → e.g. "[2.5, 5.21]"
     }
 
     @Override
     public FloatSpan deserialize(DataInputView source) throws IOException {
-        return new FloatSpan(source.readUTF()); // floatspan_in
+        return FloatSpan.fromText(source.readUTF()); // floatspan_in
     }
 
     @Override
@@ -34,7 +34,7 @@ public class FloatSpanSerializer extends TypeSerializer<FloatSpan> {
 
     @Override
     public FloatSpan copy(FloatSpan from) {
-        return new FloatSpan(from.toString(6)); // round-trip, never copy pointer
+        return FloatSpan.fromText(from.out(6)); // round-trip, never copy pointer
     }
 
     @Override

@@ -5,12 +5,12 @@ import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.*;
 import org.apache.flink.table.api.DataTypes;
 import sql.types.stbox.STBoxSerializer;
-import types.boxes.STBox;
+import types.STBox;
 
 public class STBoxToString extends ScalarFunction {
 
     public String eval(STBox t) {
-        return t == null ? null : t.toString(6);
+        return t == null ? null : t.out(6);
     }
 
     @Override

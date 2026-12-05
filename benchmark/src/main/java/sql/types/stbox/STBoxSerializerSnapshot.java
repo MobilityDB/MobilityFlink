@@ -1,7 +1,7 @@
 package sql.types.stbox;
 
 import org.apache.flink.api.common.typeutils.SimpleTypeSerializerSnapshot;
-import types.boxes.STBox;
+import types.STBox;
 
 public class STBoxSerializerSnapshot
         extends SimpleTypeSerializerSnapshot<STBox> {

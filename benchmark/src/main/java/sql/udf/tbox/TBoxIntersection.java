@@ -3,7 +3,7 @@ package sql.udf.tbox;
 import org.apache.flink.table.catalog.DataTypeFactory;
 import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.TypeInference;
-import types.boxes.TBox;
+import types.TBox;
 
 public class TBoxIntersection extends ScalarFunction {
     public TBox eval(TBox a, TBox b) {

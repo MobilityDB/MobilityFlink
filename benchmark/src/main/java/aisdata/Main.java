@@ -45,9 +45,8 @@ import org.apache.flink.streaming.api.windowing.assigners.TumblingEventTimeWindo
 
 import functions.*;
 import functions.GeneratedFunctions;
-import types.boxes.*;
-import types.basic.tpoint.tgeom.*;
-import types.basic.tpoint.TPoint.*;
+import types.STBox;
+import types.TGeomPointSeq;
 
 public class Main {
     private static final Logger logger = LoggerFactory.getLogger(Main.class);
@@ -66,7 +65,7 @@ public class Main {
             final StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
             env.setParallelism(1);
 
-            //STBox stbx = new STBox("SRID=4326;STBOX XT(((3.3615, 53.964367),(16.505853, 59.24544)),[2011-01-03 00:00:00,2011-01-03 00:00:21])");
+            //STBox stbx = STBox.fromText("SRID=4326;STBOX XT(((3.3615, 53.964367),(16.505853, 59.24544)),[2011-01-03 00:00:00,2011-01-03 00:00:21])");
 
             Properties properties = new Properties();
             properties.setProperty("bootstrap.servers", "kafka:29092");
