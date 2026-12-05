@@ -14,7 +14,7 @@ public class STBoxYMin extends ScalarFunction {
     public Float eval(STBox s) {
         if (s == null) return null;
         try {
-            return s.hasX() ? s.xMin().floatValue() : null;
+            return s.hasX() ? s.yMin().floatValue() : null;
         } catch (Exception e) {
             return null;
         }
