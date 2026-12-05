@@ -4,7 +4,7 @@ import org.apache.flink.table.catalog.DataTypeFactory;
 import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.*;
 import sql.types.tbox.TBoxSerializer;
-import types.boxes.TBox;
+import types.TBox;
 
 public class TBoxUnion extends ScalarFunction {
     public TBox eval(TBox a, TBox b) {

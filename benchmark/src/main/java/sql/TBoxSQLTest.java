@@ -11,7 +11,7 @@ import org.apache.flink.types.Row;
 import sql.types.tbox.TBoxSerializer;
 import sql.types.tbox.TBoxTypeInfo;
 import sql.udf.tbox.TBoxFromString;
-import types.boxes.TBox;
+import types.TBox;
 
 import java.util.Arrays;
 
@@ -23,9 +23,9 @@ public class TBoxSQLTest {
         StreamTableEnvironment tEnv = MobilityFlinkSQL.create(env);
 
         var boxes = Arrays.asList(
-                Row.of(1L, new TBox("TBOXFLOAT XT([0, 10),[2020-06-01, 2020-06-05])")),
-                Row.of(2L, new TBox("TBOXFLOAT XT([5, 20),[2020-06-03, 2020-06-10])")),
-                Row.of(3L, new TBox("TBOX T([2020-06-01, 2020-06-05])"))   // time-only
+                Row.of(1L, TBox.fromText("TBOXFLOAT XT([0, 10),[2020-06-01, 2020-06-05])")),
+                Row.of(2L, TBox.fromText("TBOXFLOAT XT([5, 20),[2020-06-03, 2020-06-10])")),
+                Row.of(3L, TBox.fromText("TBOX T([2020-06-01, 2020-06-05])"))   // time-only
         );
 
         var stream = env.fromCollection(

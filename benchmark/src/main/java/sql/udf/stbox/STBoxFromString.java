@@ -7,12 +7,12 @@ import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import org.apache.flink.table.api.DataTypes;
 import sql.types.stbox.STBoxSerializer;
-import types.boxes.STBox;
+import types.STBox;
 
 public class STBoxFromString extends ScalarFunction {
 
     public STBox eval(String s) {
-        return s == null ? null : new STBox(s); // STBox_in via JMEOS
+        return s == null ? null : STBox.fromText(s); // STBox_in via JMEOS
     }
 
     @Override

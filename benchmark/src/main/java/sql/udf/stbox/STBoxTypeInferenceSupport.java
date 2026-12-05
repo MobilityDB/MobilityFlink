@@ -7,7 +7,7 @@ import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import sql.types.stbox.STBoxSerializer;
-import types.boxes.STBox;
+import types.STBox;
 
 public class STBoxTypeInferenceSupport {
 

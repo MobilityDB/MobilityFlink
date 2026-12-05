@@ -28,7 +28,7 @@ import org.slf4j.LoggerFactory;
 import jnr.ffi.Pointer;
 import functions.GeneratedFunctions;
 import org.mobilitydb.meos.TemporalPoints;
-import types.temporal.TInterpolation;
+import functions.interpType;
 
 /**
  * Query 3 - Trajectory Creation
@@ -236,7 +236,7 @@ public class Query3_Main {
             }
 
             // Step 4: the discrete tgeogpoint sequence of the instants.
-            Pointer trajectory = TemporalPoints.sequence(instants, TInterpolation.DISCRETE);
+            Pointer trajectory = TemporalPoints.sequence(instants, interpType.DISCRETE);
             if (trajectory == null) {
                 log.error("tsequence_make returned null for MMSI={}", mmsi);
                 return;

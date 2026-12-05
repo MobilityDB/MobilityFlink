@@ -4,21 +4,21 @@ import org.apache.flink.table.catalog.DataTypeFactory;
 import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
-import types.basic.tfloat.TFloat;
-import types.basic.tint.TInt;
+import types.TFloat;
+import types.TInt;
 
 public class TNumberDeltaValue extends ScalarFunction {
 
     // tint overload
     public TInt eval(TInt t) {
         if (t == null) return null;
-        return (TInt) t.delta_value(); // Tnumber_delta_value via JMEOS
+        return (TInt) t.deltaValue(); // Tnumber_delta_value via JMEOS
     }
 
     // tfloat overload
     public TFloat eval(TFloat t) {
         if (t == null) return null;
-        return (TFloat) t.delta_value(); // Tnumber_delta_value via JMEOS
+        return (TFloat) t.deltaValue(); // Tnumber_delta_value via JMEOS
     }
 
     @Override

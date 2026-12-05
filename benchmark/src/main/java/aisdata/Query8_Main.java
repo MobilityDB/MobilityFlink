@@ -38,7 +38,7 @@ import org.slf4j.LoggerFactory;
 import jnr.ffi.Pointer;
 import functions.GeneratedFunctions;
 import org.mobilitydb.meos.TemporalPoints;
-import types.temporal.TInterpolation;
+import functions.interpType;
 
 /**
  * Query 8 - Trajectory "Denoising" with Extended Kalman Filter (AIS dataset)
@@ -371,8 +371,8 @@ public class Query8_Main {
                         smoothedLatLon[1], smoothedLatLon[0], t));
             }
 
-            Pointer rawTraj      = TemporalPoints.sequence(rawInstants, TInterpolation.DISCRETE);
-            Pointer smoothedTraj = TemporalPoints.sequence(smoothedInstants, TInterpolation.DISCRETE);
+            Pointer rawTraj      = TemporalPoints.sequence(rawInstants, interpType.DISCRETE);
+            Pointer smoothedTraj = TemporalPoints.sequence(smoothedInstants, interpType.DISCRETE);
             if (rawTraj == null || smoothedTraj == null) return;
 
             String rawEwkt      = GeneratedFunctions.tspatial_as_ewkt(rawTraj,      6);

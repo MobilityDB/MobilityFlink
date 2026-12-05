@@ -1,8 +1,7 @@
 package sql.types.tnumber;
 
 import org.apache.flink.api.common.typeutils.TypeSerializerSnapshot;
-import types.basic.tfloat.TFloat;
-import types.basic.tfloat.TFloatInst;
+import types.TFloat;
 
 public class TFloatSerializer extends TNumberSerializer<TFloat> {
 
@@ -10,12 +9,12 @@ public class TFloatSerializer extends TNumberSerializer<TFloat> {
 
     @Override
     protected String serialize(TFloat value) {
-        return value.as_wkt(6); // tfloat_out via JMEOS — 6 decimal places
+        return value.out(6); // temporal_out via JMEOS — 6 decimal places
     }
 
     @Override
     protected TFloat deserialize(String text) {
-        return new TFloatInst(text); // tfloat_in via JMEOS
+        return TFloat.fromText(text); // tfloat_in via JMEOS
     }
 
     @Override

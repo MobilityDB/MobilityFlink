@@ -3,7 +3,7 @@ package sql.types.tbox;
 import org.apache.flink.api.common.serialization.SerializerConfig;
 import org.apache.flink.api.common.typeinfo.TypeInformation;
 import org.apache.flink.api.common.typeutils.TypeSerializer;
-import types.boxes.TBox;
+import types.TBox;
 
 public class TBoxTypeInfo extends TypeInformation<TBox> {
 

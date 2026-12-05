@@ -9,7 +9,7 @@ import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import sql.types.stbox.STBoxSerializer;
-import types.boxes.STBox;
+import types.STBox;
 
 public class STBoxExtent
         extends AggregateFunction<STBox, STBoxExtent.Accumulator> {
@@ -26,23 +26,23 @@ public class STBoxExtent
     public void accumulate(Accumulator acc, STBox box) {
         if (box == null) return;
         if (acc.currentSpanWkt == null) {
-            acc.currentSpanWkt = box.toString(6);
+            acc.currentSpanWkt = box.out(6);
             return;
         }
         // rebuild current box from WKT
-        STBox current = new STBox(acc.currentSpanWkt);
+        STBox current = STBox.fromText(acc.currentSpanWkt);
         Pointer result = GeneratedFunctions.union_stbox_stbox(
-                current.get_inner(),
-                box.get_inner(),
+                current.getInner(),
+                box.getInner(),
                 false
         );
-        acc.currentSpanWkt = new STBox(result).toString(6);
+        acc.currentSpanWkt = new STBox(result).out(6);
     }
 
     @Override
     public STBox getValue(Accumulator acc) {
         if (acc.currentSpanWkt == null) return null;
-        return new STBox(acc.currentSpanWkt);
+        return STBox.fromText(acc.currentSpanWkt);
     }
 
     @Override

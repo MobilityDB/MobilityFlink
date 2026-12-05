@@ -39,10 +39,8 @@ import java.util.ArrayList;
 import java.util.List;
 import functions.*;
 import functions.GeneratedFunctions;
-import types.boxes.*;
-import types.basic.tpoint.tgeom.*;
-import types.basic.tpoint.tgeom.TGeomPointSeq;
-import types.temporal.TInterpolation;
+import types.TGeomPointSeq;
+import functions.interpType;
 import jnr.ffi.Pointer;
 import org.mobilitydb.meos.TemporalPoints;
 import java.time.OffsetDateTime;
@@ -114,7 +112,7 @@ ProcessWindowFunction<Tuple4<Integer, Double, Double, Long>, TGeomPointSeq, Inte
     
         try {
             TGeomPointSeq trajectoryMEOS = new TGeomPointSeq(
-                    TemporalPoints.sequence(instants, TInterpolation.DISCRETE));
+                    TemporalPoints.sequence(instants, interpType.DISCRETE));
             logger.info("trajectoryMEOS created for MMSI {} in window [{} - {}]", 
                 mmsiKey,
                 convertMillisToTimestamp(context.window().getStart()),

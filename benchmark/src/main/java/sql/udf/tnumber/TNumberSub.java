@@ -5,23 +5,31 @@ import org.apache.flink.table.catalog.DataTypeFactory;
 import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
-import types.basic.tnumber.TNumber;
+import types.TFloat;
+import types.TInt;
+import types.TNumber;
+
+import javax.naming.OperationNotSupportedException;
 
 public class TNumberSub extends ScalarFunction {
 
     // tint + integer → tint
     public TNumber eval(TNumber t, Integer i) throws Exception {
-        return t == null || i == null ? null : t.sub(i);
+        if (t == null || i == null) return null;
+        if (!(t instanceof TInt tint)) throw new OperationNotSupportedException("Operand not supported");
+        return (TNumber) tint.tSub(i);
     }
 
     // tfloat + float → tfloat
     public TNumber eval(TNumber t, Float f) throws Exception {
-        return t == null || f == null ? null : t.sub(f);
+        if (t == null || f == null) return null;
+        if (!(t instanceof TFloat tfloat)) throw new OperationNotSupportedException("Operand not supported");
+        return (TNumber) tfloat.tSub(f);
     }
 
     // tint + tint → tint  /  tfloat + tfloat → tfloat
     public TNumber eval(TNumber t, TNumber t2) throws Exception {
-        return t == null || t2 == null ? null : t.sub(t2);
+        return t == null || t2 == null ? null : (TNumber) t.tSub(t2);
     }
 
     @Override

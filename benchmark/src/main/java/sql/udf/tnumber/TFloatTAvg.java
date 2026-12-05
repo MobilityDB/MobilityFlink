@@ -3,7 +3,8 @@ package sql.udf.tnumber;
 import functions.GeneratedFunctions;
 import jnr.ffi.Pointer;
 import org.apache.flink.table.functions.AggregateFunction;
-import types.basic.tfloat.TFloatSeq;
+import types.TFloat;
+import types.TFloatSeq;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,10 +30,10 @@ public class TFloatTAvg extends AggregateFunction<String, TFloatTAvg.Accumulator
         if (acc.wkts.isEmpty()) return null;
         Pointer state = null;
         for (String wkt : acc.wkts) {
-            state = GeneratedFunctions.tnumber_tavg_transfn(state, new TFloatSeq(wkt).getNumberInner());
+            state = GeneratedFunctions.tnumber_tavg_transfn(state, TFloat.fromText(wkt).getInner());
         }
         Pointer resultPtr = GeneratedFunctions.tnumber_tavg_finalfn(state);
         if (resultPtr == null) return null;
-        return new TFloatSeq(resultPtr).as_wkt(6);
+        return new TFloatSeq(resultPtr).out(6);
     }
 }

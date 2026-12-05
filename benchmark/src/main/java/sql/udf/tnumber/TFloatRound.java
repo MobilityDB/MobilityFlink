@@ -6,7 +6,7 @@ import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
-import types.basic.tfloat.TFloat;
+import types.TFloat;
 
 public class TFloatRound extends ScalarFunction {
 

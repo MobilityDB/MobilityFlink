@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
 import jnr.ffi.Pointer;
 import functions.GeneratedFunctions;
 import org.mobilitydb.meos.TemporalPoints;
-import types.temporal.TInterpolation;
+import functions.interpType;
 
 /**
  * Query 4 - Trajectory Creation in a Restricted Space
@@ -366,7 +366,7 @@ public class Query4_Main {
                         event.getLon(), event.getLat(), event.getTimestamp()));
             }
 
-            Pointer trajectory = TemporalPoints.sequence(instants, TInterpolation.DISCRETE);
+            Pointer trajectory = TemporalPoints.sequence(instants, interpType.DISCRETE);
             if (trajectory == null) {
                 log.error("tsequence_make returned null for MMSI={}", mmsi);
                 return;

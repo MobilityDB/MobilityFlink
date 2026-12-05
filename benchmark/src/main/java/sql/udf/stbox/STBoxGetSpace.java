@@ -7,12 +7,12 @@ import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import org.apache.flink.table.api.DataTypes;
 import sql.types.stbox.STBoxSerializer;
-import types.boxes.STBox;
+import types.STBox;
 
 public class STBoxGetSpace extends ScalarFunction {
 
     public STBox eval(STBox s) {
-        return s == null ? null : s.get_space();
+        return s == null ? null : s.getSpace();
     }
 
     @Override

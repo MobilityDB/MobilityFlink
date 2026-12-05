@@ -9,7 +9,7 @@ import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
 import sql.types.tbox.TBoxSerializer;
-import types.boxes.TBox;
+import types.TBox;
 
 public class TBoxExtent
         extends AggregateFunction<TBox, TBoxExtent.Accumulator> {
@@ -26,23 +26,23 @@ public class TBoxExtent
     public void accumulate(Accumulator acc, TBox box) {
         if (box == null) return;
         if (acc.currentSpanWkt == null) {
-            acc.currentSpanWkt = box.toString(6);
+            acc.currentSpanWkt = box.out(6);
             return;
         }
         // rebuild current box from WKT
-        TBox current = new TBox(acc.currentSpanWkt);
+        TBox current = TBox.fromText(acc.currentSpanWkt);
         Pointer result = GeneratedFunctions.union_tbox_tbox(
-                current.get_inner(),
-                box.get_inner(),
+                current.getInner(),
+                box.getInner(),
                 false
         );
-        acc.currentSpanWkt = new TBox(result).toString(6);
+        acc.currentSpanWkt = new TBox(result).out(6);
     }
 
     @Override
     public TBox getValue(Accumulator acc) {
         if (acc.currentSpanWkt == null) return null;
-        return new TBox(acc.currentSpanWkt);
+        return TBox.fromText(acc.currentSpanWkt);
     }
 
     @Override

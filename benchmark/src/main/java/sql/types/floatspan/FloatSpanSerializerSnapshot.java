@@ -1,7 +1,7 @@
 package sql.types.floatspan;
 
 import org.apache.flink.api.common.typeutils.SimpleTypeSerializerSnapshot;
-import types.collections.number.FloatSpan;
+import types.FloatSpan;
 
 public class FloatSpanSerializerSnapshot
         extends SimpleTypeSerializerSnapshot<FloatSpan> {

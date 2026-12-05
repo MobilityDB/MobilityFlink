@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
 import jnr.ffi.Pointer;
 import functions.GeneratedFunctions;
 import org.mobilitydb.meos.TemporalPoints;
-import types.temporal.TInterpolation;
+import functions.interpType;
 
 /**
  * Query 5 - Trajectory Creation and High-Speed Alert
@@ -396,7 +396,7 @@ public class Query5_Main {
             if (avgSpeedMs <= avgSpeedThresholdMs && minSpeedMs <= minSpeedThresholdMs) return;
 
             // Build trajectory for output.
-            Pointer trajectory = TemporalPoints.sequence(instants, TInterpolation.DISCRETE);
+            Pointer trajectory = TemporalPoints.sequence(instants, interpType.DISCRETE);
             String trajectoryEwkt = (trajectory != null)
                     ? GeneratedFunctions.tspatial_as_ewkt(trajectory, 6)
                     : "(no trajectory)";

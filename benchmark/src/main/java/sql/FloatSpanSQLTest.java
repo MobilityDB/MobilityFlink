@@ -8,7 +8,7 @@ import org.apache.flink.api.java.typeutils.RowTypeInfo;
 import org.apache.flink.types.Row;
 import sql.types.floatspan.FloatSpanSerializer;
 import sql.types.floatspan.FloatSpanTypeInfo;
-import types.collections.number.FloatSpan;
+import types.FloatSpan;
 
 import java.util.Arrays;
 
@@ -21,9 +21,9 @@ public class FloatSpanSQLTest {
         // Build a small in-memory stream of FloatSpan objects
         // constructed directly via JMEOS (floatspan_in)
         var spans = Arrays.asList(
-                Row.of(1L, new FloatSpan("[1.0, 3.5]")),
-                Row.of(2L, new FloatSpan("(2.0, 6.0)")),
-                Row.of(3L, new FloatSpan("[5.0, 10.0]"))
+                Row.of(1L, FloatSpan.fromText("[1.0, 3.5]")),
+                Row.of(2L, FloatSpan.fromText("(2.0, 6.0)")),
+                Row.of(3L, FloatSpan.fromText("[5.0, 10.0]"))
         );
 
         var stream = env.fromCollection(

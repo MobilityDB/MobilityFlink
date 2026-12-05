@@ -26,7 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import functions.GeneratedFunctions;
-import types.temporal.TInterpolation;
+import functions.interpType;
 import org.mobilitydb.meos.TemporalPoints;
 
 /**
@@ -211,7 +211,7 @@ public class Query3_Main {
                     Pointer seedArray = Memory.allocate(runtime, Long.BYTES);
                     seedArray.putPointer(0, inst);
                     trajectory = GeneratedFunctions.tsequence_make(
-                            seedArray, 1, true, true, TInterpolation.LINEAR.getValue(), true);
+                            seedArray, 1, true, true, interpType.LINEAR.getValue(), true);
                     if (trajectory == null) {
                         log.error("[V2] tsequence_make (seed) returned null for DeviceID={}", deviceId);
                         return;
@@ -219,7 +219,7 @@ public class Query3_Main {
                 } else {
                     // Append: MEOS expands capacity as needed.
                     Pointer expanded = GeneratedFunctions.temporal_append_tinstant(
-                            trajectory, inst, TInterpolation.LINEAR.getValue(), 0.0, null, true);
+                            trajectory, inst, interpType.LINEAR.getValue(), 0.0, null, true);
                     if (expanded == null) {
                         log.error("[V2] temporal_append_tinstant returned null for DeviceID={} at {}",
                                 deviceId, TemporalPoints.eventTime(event.getTimestamp()));

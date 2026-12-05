@@ -3,7 +3,7 @@ package sql.types.stbox;
 import org.apache.flink.api.common.serialization.SerializerConfig;
 import org.apache.flink.api.common.typeinfo.TypeInformation;
 import org.apache.flink.api.common.typeutils.TypeSerializer;
-import types.boxes.STBox;
+import types.STBox;
 
 public class STBoxTypeInfo extends TypeInformation<STBox> {
 

@@ -1,7 +1,7 @@
 package sql.types.tnumber;
 
 import org.apache.flink.api.common.typeutils.TypeSerializer;
-import types.basic.tfloat.TFloat;
+import types.TFloat;
 
 public class TFloatTypeInfo extends TNumberTypeInfo<TFloat> {
 

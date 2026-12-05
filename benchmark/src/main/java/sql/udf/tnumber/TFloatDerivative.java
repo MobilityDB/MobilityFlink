@@ -5,13 +5,13 @@ import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.InputTypeStrategies;
 import org.apache.flink.table.types.inference.TypeInference;
 import org.apache.flink.table.types.inference.TypeStrategies;
-import types.basic.tfloat.TFloat;
+import types.TFloat;
 
 public class TFloatDerivative extends ScalarFunction {
 
     public TFloat eval(TFloat t) {
         if (t == null) return null;
-        return t.derivative(); // Temporal_derivative via JMEOS
+        return (TFloat) t.derivative(); // Temporal_derivative via JMEOS
     }
 
     @Override

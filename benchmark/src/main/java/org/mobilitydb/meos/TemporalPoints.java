@@ -33,7 +33,7 @@ import java.util.List;
 import jnr.ffi.Memory;
 import jnr.ffi.Pointer;
 import jnr.ffi.Runtime;
-import types.temporal.TInterpolation;
+import functions.interpType;
 
 /**
  * Builds the temporal points of the benchmark events as MEOS values.
@@ -73,7 +73,7 @@ public final class TemporalPoints {
      * The sequence of instants in increasing time with an interpolation; MEOS refuses the
      * sequence when two of them share a time.
      */
-    public static Pointer sequence(List<Pointer> instants, TInterpolation interp) {
+    public static Pointer sequence(List<Pointer> instants, interpType interp) {
         Runtime runtime = Runtime.getSystemRuntime();
         Pointer array = Memory.allocate(runtime, Math.multiplyExact(instants.size(), Long.BYTES));
         for (int i = 0; i < instants.size(); i++) {

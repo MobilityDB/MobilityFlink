@@ -2,7 +2,7 @@ package sql.udf.stbox;
 import org.apache.flink.table.catalog.DataTypeFactory;
 import org.apache.flink.table.functions.ScalarFunction;
 import org.apache.flink.table.types.inference.TypeInference;
-import types.boxes.STBox;
+import types.STBox;
 
 public class STBoxOverlaps extends ScalarFunction {
 
