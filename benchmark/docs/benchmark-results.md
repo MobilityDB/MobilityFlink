@@ -4,7 +4,7 @@ Throughput of the BerlinMOD-9 × 3-form streaming matrix (9 queries ×
 {continuous, windowed, snapshot} = 27 cells) on the Flink local mini-cluster
 over the real BerlinMOD instants corpus. The spatial predicates evaluate through
 MEOS: within-distance through `edwithin_tgeo_geo`, region containment through
-`eintersects_tgeo_geo`, and distances through `geog_distance` (see
+`eintersects_tgeo_geo`, and distances through `geo_distance` (see
 [`MEOSBridge`](../src/main/java/berlinmod/MEOSBridge.java)).
 
 ## Method

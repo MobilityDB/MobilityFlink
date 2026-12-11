@@ -29,7 +29,7 @@ import java.time.format.DateTimeFormatter;
  * MEOS (Query6_Main.java):
  *   - Line 2: self-join on device_id via two Kafka sources with different consumer group IDs
  *   - Line 3: TumblingEventTimeWindows(10s)
- *   - Line 4: nearest_approach_distance -> geog_distance(geoLeft, geoRight)
+ *   - Line 4: nearest_approach_distance -> geo_distance(geoLeft, geoRight)
  *   - Line 5: filter lat > 0.0
  *
  * Sedona/JTS:
@@ -46,7 +46,7 @@ public class SedonaQuery6_Main {
 
     private static final Logger logger = LoggerFactory.getLogger(SedonaQuery6_Main.class);
 
-    // MEOS: geog_distance(tgeo_end_value(tpointLeft), tgeo_end_value(tpointRight))
+    // MEOS: geo_distance(tgeo_end_value(tpointLeft), tgeo_end_value(tpointRight))
     // JTS:  FACTORY.createPoint(lon, lat).distance(FACTORY.createPoint(lon2, lat2)) * 111000
     static class NearestApproachJoinFunction
             extends RichJoinFunction<SNCBData, SNCBData, String>
@@ -71,7 +71,7 @@ public class SedonaQuery6_Main {
 
             if (left.getLat() <= 0.0 || right.getLat() <= 0.0) return null;
 
-            // MEOS: geog_distance
+            // MEOS: geo_distance
             // JTS:  point.distance() returns planar degrees, * 111000 gives approx. meters
             Point pointLeft  = factory.createPoint(new Coordinate(left.getLon(),  left.getLat()));
             Point pointRight = factory.createPoint(new Coordinate(right.getLon(), right.getLat()));

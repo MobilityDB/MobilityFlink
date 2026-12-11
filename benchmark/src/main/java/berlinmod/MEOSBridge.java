@@ -37,7 +37,7 @@ import jnr.ffi.Pointer;
  * {@code edwithin_tgeo_geo} — ever-within between the vehicle's {@code tgeogpoint}
  * instant and the query geography, in metres on the WGS84 spheroid — the same
  * MEOS operator the streaming-form parity contract names. Distances are
- * {@code geog_distance} over WGS84 geographies. This class holds no spatial
+ * {@code geo_distance} over WGS84 geographies. This class holds no spatial
  * mathematics of its own: it constructs the MEOS inputs and delegates the
  * computation to libmeos.
  *
@@ -98,21 +98,21 @@ public final class MEOSBridge {
 
     /**
      * @return the WGS84 spheroidal distance in metres between two points, via
-     *         MEOS {@code geog_distance}.
+     *         MEOS {@code geo_distance}.
      */
     public static double distanceMetres(double lon1, double lat1,
                                         double lon2, double lat2) {
-        return GeneratedFunctions.geog_distance(pointGeog(lon1, lat1), pointGeog(lon2, lat2), true);
+        return GeneratedFunctions.geo_distance(pointGeog(lon1, lat1), pointGeog(lon2, lat2), true);
     }
 
     /**
      * @return the WGS84 spheroidal distance in metres from {@code (pLon, pLat)}
-     *         to the LineString {@code (s1, s2)}, via MEOS {@code geog_distance}.
+     *         to the LineString {@code (s1, s2)}, via MEOS {@code geo_distance}.
      */
     public static double distanceSegmentMetres(double pLon, double pLat,
                                                double s1Lon, double s1Lat,
                                                double s2Lon, double s2Lat) {
-        return GeneratedFunctions.geog_distance(
+        return GeneratedFunctions.geo_distance(
                 pointGeog(pLon, pLat), lineGeog(s1Lon, s1Lat, s2Lon, s2Lat), true);
     }
 

@@ -241,7 +241,7 @@ public class Query6_Main {
             // but in our self-join most pairs have different timestamps.
             //
             // Alternative used here:
-            // We use geog_distance on the raw geography points extracted via
+            // We use geo_distance on the raw geography points extracted via
             // temporal_end_value(), which gives the direct geodetic distance (metres on
             // WGS-84) between the two positions regardless of their timestamps. This is
             // equivalent to nad_tgeo_tgeo only when ts_left == ts_right. For ts_left !=
@@ -254,7 +254,7 @@ public class Query6_Main {
                 return null;
             }
 
-            double mindist = GeneratedFunctions.geog_distance(geoLeft, geoRight, true);
+            double mindist = GeneratedFunctions.geo_distance(geoLeft, geoRight, true);
 
             // Paper Line 5: filter(lat > 0.0): keep only pairs where left-side lat is positive.
             // All AIS positions in this dataset are in the Northern Hemisphere (~55–58°N),

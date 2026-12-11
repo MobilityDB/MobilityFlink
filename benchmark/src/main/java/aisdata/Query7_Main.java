@@ -67,7 +67,7 @@ import org.mobilitydb.meos.TemporalPoints;
  *   <li><b>Line 3 (10-second tumbling window)</b>: {@code TumblingEventTimeWindows.of(Duration.ofSeconds(10))},
  *       same as Queries 1 and 6.</li>
  *   <li><b>Line 4 (nearest_approach_distance)</b>: Same as Query 6:
- *       {@code geog_distance(temporal_end_value(p1), temporal_end_value(p2))} gives the
+ *       {@code geo_distance(temporal_end_value(p1), temporal_end_value(p2))} gives the
  *       geodetic distance between two positions. See Query 6 Javadoc for the discussion on
  *       why {@code nad_tgeo_tgeo} cannot be used directly on TInstants.</li>
  *   <li><b>Lines 5–6 (topK(mindist, 10))</b>: After computing all inter-vessel distances
@@ -160,7 +160,7 @@ public class Query7_Main {
             //   window(Tumbling 10s)         → paper Line 3.
             //   apply(CoGroupFunction)       → paper Lines 2, 4, 5:
             //                                    - Line 2: mmsi1 < mmsi2 filter
-            //                                    - Line 4: geog_distance
+            //                                    - Line 4: geo_distance
             //                                    - Line 5: sort by mindist, emit top-K
             //   print()                      → paper Line 6: sink.
             gps.coGroup(gps2)
@@ -200,7 +200,7 @@ public class Query7_Main {
      *       {@code (left_i, right_j)} where {@code left_i.mmsi &lt; right_j.mmsi}, ensuring
      *       each unordered vessel pair appears exactly once.</li>
      *   <li><b>Distance computation (Line 4)</b>: for each pair, computes the geodetic
-     *       distance between the two positions using {@code geog_distance}
+     *       distance between the two positions using {@code geo_distance}
      *       (see {@link Query6_Main} for the discussion on NAD approximation).</li>
      *   <li><b>Top-K selection (Line 5)</b>: sorts all pairs by {@code mindist} ascending
      *       and emits only the {@link #topK} smallest.</li>
@@ -288,7 +288,7 @@ public class Query7_Main {
                     // Paper Line 2: device_id < device_id2
                     if (left.getMmsi() >= right.getMmsi()) continue;
 
-                    double dist = GeneratedFunctions.geog_distance(geoLeft, geoRight, true);
+                    double dist = GeneratedFunctions.geo_distance(geoLeft, geoRight, true);
 
                     // Keep only the minimum distance per unique (mmsi1, mmsi2) pair.
                     String key = left.getMmsi() + ":" + right.getMmsi();

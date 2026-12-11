@@ -134,7 +134,7 @@ public class Query9_Main {
             //   window(Tumbling 10s)   → paper Line 3.
             //   apply(KnnCoGroupFn)    → paper Lines 2, 4, 5, 6:
             //                             - mmsi1 != mmsi2 filter (Line 2)
-            //                             - geog_distance per pair (Line 4)
+            //                             - geo_distance per pair (Line 4)
             //                             - groupBy mmsi1 (Line 5)
             //                             - top-K per device (Line 6)
             //   print()                → paper Line 7.
@@ -246,7 +246,7 @@ public class Query9_Main {
                     // Paper Line 2: device_id != device_id2
                     if (left.getMmsi() == right.getMmsi()) continue;
 
-                    double dist = GeneratedFunctions.geog_distance(geoLeft, geoRight, true);
+                    double dist = GeneratedFunctions.geo_distance(geoLeft, geoRight, true);
 
                     // Key: directed pair "mmsi1→mmsi2"
                     String key = left.getMmsi() + "->" + right.getMmsi();

@@ -123,9 +123,9 @@ public class Query6_Main {
                 return null;
             }
 
-            // Paper Line 4: nearest approach distance approximated via geog_distance.
+            // Paper Line 4: nearest approach distance approximated via geo_distance.
             // nad_tgeo_tgeo requires temporal overlap: for TInstants at different timestamps
-            // it returns Double.MAX_VALUE, so we use geog_distance on extracted geography points.
+            // it returns Double.MAX_VALUE, so we use geo_distance on extracted geography points.
             Pointer geoLeft  = GeneratedFunctions.tgeo_end_value(tpointLeft);
             Pointer geoRight = GeneratedFunctions.tgeo_end_value(tpointRight);
             if (geoLeft == null || geoRight == null) {
@@ -133,7 +133,7 @@ public class Query6_Main {
                 return null;
             }
 
-            double mindist = GeneratedFunctions.geog_distance(geoLeft, geoRight, true);
+            double mindist = GeneratedFunctions.geo_distance(geoLeft, geoRight, true);
 
             // Paper Line 5: lat > 0.0.
             if (left.getLat() <= 0.0 || right.getLat() <= 0.0) return null;
