@@ -44,7 +44,7 @@ import org.apache.flink.util.Collector;
  * previous-known position (or 0 if first event), adds it to the cumulative
  * total, and emits {@code (vehicleId, t, cumulativeMetres)}.
  *
- * <p>Distance: {@link MEOSBridge#distanceMetres} — MEOS {@code geog_distance}
+ * <p>Distance: {@link MEOSBridge#distanceMetres} — MEOS {@code geo_distance}
  * between consecutive WGS84 positions.
  */
 public class Q6ContinuousFunction

@@ -35,7 +35,7 @@ import java.util.Map;
  * MEOS (Query7_Main.java):
  *   - Line 2: coGroup on constant key, filter mmsi1 < mmsi2
  *   - Line 3: TumblingEventTimeWindows(10s)
- *   - Line 4: geog_distance(tgeo_end_value(tp1), tgeo_end_value(tp2))
+ *   - Line 4: geo_distance(tgeo_end_value(tp1), tgeo_end_value(tp2))
  *   - Lines 5-6: sort by mindist ascending, keep top-K pairs
  *
  * Sedona/JTS:

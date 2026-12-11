@@ -58,7 +58,7 @@ import java.util.Map;
  *
  * <p>Predicate: {@link MEOSBridge#dwithinMetres} (MEOS
  * {@code edwithin_tgeo_geo}) for the near-P filter and
- * {@link MEOSBridge#distanceMetres} (MEOS {@code geog_distance}) for the
+ * {@link MEOSBridge#distanceMetres} (MEOS {@code geo_distance}) for the
  * pairwise meeting distance.
  */
 public class Q5ContinuousFunction

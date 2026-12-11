@@ -32,7 +32,7 @@ import java.util.Map;
  * MEOS (Query9_Main.java):
  *   - Line 2: coGroup on constant key, filter device_id1 != device_id2
  *   - Line 3: TumblingEventTimeWindows(10s)
- *   - Line 4: geog_distance(tgeo_end_value(tp1), tgeo_end_value(tp2))
+ *   - Line 4: geo_distance(tgeo_end_value(tp1), tgeo_end_value(tp2))
  *   - Line 5: groupBy device_id1
  *   - Lines 6-7: knn_agg(mindist, device_id2, k)
  *
@@ -58,7 +58,7 @@ public class SedonaQuery9_Main {
 
     private static final int K = 2;
 
-    // MEOS: geog_distance(tgeo_end_value(tp1), tgeo_end_value(tp2))
+    // MEOS: geo_distance(tgeo_end_value(tp1), tgeo_end_value(tp2))
     // JTS:  factory.createPoint(lon, lat).distance(factory.createPoint(lon2, lat2)) * 111000
     //
     // Difference from SedonaQuery7 ClosestPairsCoGroupFunction:
