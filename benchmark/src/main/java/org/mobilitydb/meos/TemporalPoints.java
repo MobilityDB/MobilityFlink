@@ -39,7 +39,7 @@ import functions.interpType;
  * Builds the temporal points of the benchmark events as MEOS values.
  *
  * <p>An event's time is its milliseconds from the Unix epoch as an {@link OffsetDateTime},
- * which JMEOS casts to a MEOS {@code TimestampTz} through {@code utils.TimestampTzConverter},
+ * which JMEOS casts to a MEOS {@code TimestampTz} through {@code functions.MeosConvert},
  * and its position is a point MEOS makes from the longitude and the latitude. No value passes
  * through text, so an instant keeps the millisecond of its event and the coordinates of its
  * position.
