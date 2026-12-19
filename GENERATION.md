@@ -125,7 +125,9 @@ writes it, and how MobilityFlink meets each part of it.
 ## What is written by hand
 
 Beside the generated surfaces, MobilityFlink registers its own functions, `mobilityflinkVersion` and
-`mobilityflinkFullVersion` (`org.mobilitydb.flink.sql.MobilityFlinkVersion`); its streaming
+`mobilityflinkFullVersion` (`org.mobilitydb.flink.sql.MobilityFlinkVersion`), which
+`tools/codegen_jvm.py --engine flink-sql --binding MobilityFlink` generates from the binding's name
+and the project version the build writes into `mobilityflink/version.properties`. Its streaming
 operators (`org.mobilitydb.flink.meos.wirings`) and the `MobilityDBModule` that loads the SQL surface
 are written by hand, and the sole hand-written class under `org.mobilitydb.meos` is
 `MeosSetSetJoin`, in the benchmark module.
