@@ -29,6 +29,8 @@ import functions.GeneratedFunctions;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import org.apache.flink.core.memory.DataInputDeserializer;
 import org.apache.flink.core.memory.DataOutputSerializer;
@@ -328,35 +330,37 @@ class GeneratedSqlSurfaceTest {
     @Test
     void appendAggregatesAnswerWhatMobilityDBAnswersOrderedByTime() throws Exception {
         // What MobilityDB answers for the same aggregate over the same values ordered by their
-        // start timestamp, with the time zone set to UTC; the values come in another order, in a
-        // streaming job and in a batch job of two phases, the twin of MobilitySpark's test.
+        // start timestamp, with the time zone set to UTC, in a streaming job and in a batch job of
+        // two phases, the twin of MobilitySpark's test. The query states the order of the rows, as
+        // a MobilityDB caller writes appendInstant(v ORDER BY startTimestamp(v)): the aggregate
+        // folds the rows in the order it receives them.
         TableEnvironment batch = TableEnvironment.create(EnvironmentSettings.inBatchMode());
         batch.getConfig().set("table.optimizer.agg-phase-strategy", "TWO_PHASE");
         MobilityFlinkSql.registerAll(batch);
         for (TableEnvironment env : new TableEnvironment[] {tEnv, batch}) {
             assertEquals("[1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00, 3@2001-01-03 00:00:00+00]",
-                aggregateCall(env, "appendInstantAgg(v)", "tintFromText",
+                appendCall(env, "appendInstantAgg(v)", "tintFromText",
                     "3@2001-01-03 00:00:00+00", "1@2001-01-01 00:00:00+00", "2@2001-01-02 00:00:00+00"));
             assertEquals("{1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00, 3@2001-01-03 00:00:00+00}",
-                aggregateCall(env, "appendInstantAgg(v, 'discrete')", "tfloatFromText",
+                appendCall(env, "appendInstantAgg(v, 'discrete')", "tfloatFromText",
                     "3@2001-01-03 00:00:00+00", "1@2001-01-01 00:00:00+00", "2@2001-01-02 00:00:00+00"));
             assertEquals("{[1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00], [5@2001-01-03 00:00:00+00], "
                 + "[6@2001-01-05 00:00:00+00]}",
-                aggregateCall(env, "appendInstantAgg(v, 'linear', 1.5, INTERVAL '1' DAY)", "tfloatFromText",
+                appendCall(env, "appendInstantAgg(v, 'linear', 1.5, INTERVAL '1' DAY)", "tfloatFromText",
                     "6@2001-01-05 00:00:00+00", "1@2001-01-01 00:00:00+00", "5@2001-01-03 00:00:00+00",
                     "2@2001-01-02 00:00:00+00"));
             assertEquals("{[t@2001-01-01 00:00:00+00, f@2001-01-02 00:00:00+00], [f@2001-01-05 00:00:00+00]}",
-                aggregateCall(env, "appendInstantAgg(v, 'step', INTERVAL '1' DAY)", "tboolFromText",
+                appendCall(env, "appendInstantAgg(v, 'step', INTERVAL '1' DAY)", "tboolFromText",
                     "f@2001-01-05 00:00:00+00", "t@2001-01-01 00:00:00+00", "f@2001-01-02 00:00:00+00"));
             assertEquals("{[1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00], "
                 + "[2@2001-01-03 00:00:00+00, 2@2001-01-04 00:00:00+00], "
                 + "[3@2001-01-05 00:00:00+00, 4@2001-01-06 00:00:00+00]}",
-                aggregateCall(env, "appendSequenceAgg(v)", "tintFromText",
+                appendCall(env, "appendSequenceAgg(v)", "tintFromText",
                     "[3@2001-01-05 00:00:00+00, 4@2001-01-06 00:00:00+00]",
                     "[1@2001-01-01 00:00:00+00, 2@2001-01-02 00:00:00+00]",
                     "[2@2001-01-03 00:00:00+00, 2@2001-01-04 00:00:00+00]"));
             // Two values at one timestamp are refused, as MobilityDB refuses them in any order.
-            Exception e = assertThrows(Exception.class, () -> aggregateCall(env, "appendInstantAgg(v)",
+            Exception e = assertThrows(Exception.class, () -> appendCall(env, "appendInstantAgg(v)",
                 "tintFromText", "1@2001-01-01 00:00:00+00", "2@2001-01-01 00:00:00+00"));
             Throwable root = e;
             while (root.getCause() != null) {
@@ -365,6 +369,32 @@ class GeneratedSqlSurfaceTest {
             assertTrue(String.valueOf(root.getMessage()).contains("different value at their common timestamp"),
                 String.valueOf(root.getMessage()));
         }
+    }
+
+    /** The text of an append aggregate call over the values v, given out of time order, the
+     * query stating the order of the rows by their start timestamp, since a grouped call in Flink
+     * states none: a batch job through the window the aggregate runs over, a streaming job, whose
+     * window orders only by a time attribute, by the order its rows arrive in, the values then
+     * reaching it in time order. */
+    private static String appendCall(TableEnvironment env, String call, String in, String... values)
+            throws Exception {
+        if (env == tEnv) {
+            String[] arrived = values.clone();
+            Arrays.sort(arrived, Comparator.comparing((String v) -> v.substring(v.indexOf('@') + 1)));
+            return aggregateCall(env, call, in, arrived);
+        }
+        StringBuilder rows = new StringBuilder();
+        for (String v : values) {
+            rows.append(rows.length() == 0 ? "" : ", ").append("('").append(v).append("')");
+        }
+        List<Row> out = new ArrayList<>();
+        try (CloseableIterator<Row> it = env.executeSql("SELECT asText(a) FROM (SELECT " + call
+                + " OVER (ORDER BY startTimestamp(v) ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)"
+                + " AS a, startTimestamp(v) AS k FROM (SELECT " + in + "(s) AS v FROM (VALUES " + rows
+                + ") AS t(s))) ORDER BY k DESC LIMIT 1").collect()) {
+            it.forEachRemaining(out::add);
+        }
+        return (String) out.get(0).getField(0);
     }
 
     /** The text of an aggregate over the SQL literals given, as #aggregateCall reads one over
