@@ -83,6 +83,20 @@
             <version>1.18.1</version>
         </dependency>
 
+        <!-- The MeosOps* facades, the SQL surface and the DataStream wirings. Flink itself is
+             provided by the cluster, so it stays out of the shaded jar. -->
+        <dependency>
+            <groupId>org.mobilitydb.flink</groupId>
+            <artifactId>mobility-flink-binding</artifactId>
+            <version>${project.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.flink</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
         <!-- JMEOS, under the coordinates tools/refresh.conf installs it as -->
         <dependency>
             <groupId>org.jmeos</groupId>
@@ -191,54 +205,6 @@
         </resources>
         <plugins>
             <!-- Java Compiler -->
-            <!-- SIBLING-FROM binding/pom.xml: the facades are generated from the catalog
-                 against the installed jar at generate-sources and added as a source root, so
-                 they cannot drift from the surface they are built against. -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.1.0</version>
-                <executions>
-                    <execution>
-                        <id>generate-facades</id>
-                        <phase>generate-sources</phase>
-                        <goals><goal>exec</goal></goals>
-                        <configuration>
-                            <executable>python3</executable>
-                            <arguments>
-                                <argument>${project.basedir}/../tools/codegen_jvm.py</argument>
-                                <argument>--engine</argument>
-                                <argument>flink</argument>
-                                <argument>--catalog</argument>
-                                <argument>${project.basedir}/../tools/meos-idl.json</argument>
-                                <argument>--jar</argument>
-                                <argument>${settings.localRepository}/org/jmeos/meos/${jmeos.version}/meos-${jmeos.version}.jar</argument>
-                                <argument>--out</argument>
-                                <argument>${project.build.directory}/generated-facades</argument>
-                                <argument>--gaps</argument>
-                                <argument>${project.basedir}/../tools/facade-portable-gaps.txt</argument>
-                            </arguments>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>build-helper-maven-plugin</artifactId>
-                <version>3.5.0</version>
-                <executions>
-                    <execution>
-                        <id>add-generated-facades</id>
-                        <phase>generate-sources</phase>
-                        <goals><goal>add-source</goal></goals>
-                        <configuration>
-                            <sources>
-                                <source>${project.build.directory}/generated-facades/src/main/java</source>
-                            </sources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.12.1</version>
