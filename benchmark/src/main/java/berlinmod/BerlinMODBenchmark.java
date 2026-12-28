@@ -55,7 +55,7 @@ import java.util.function.Function;
  * the per-query parameters and the window/tick granularity are derived from the
  * corpus by {@link BerlinMODCorpus}.
  *
- * <p>Usage (from {@code flink-processor/}, with an extended libmeos on the
+ * <p>Usage (from {@code benchmark/}, with an extended libmeos on the
  * loader path and the Flink-on-Java-21 {@code --add-opens} flags):
  * <pre>
  *   java … berlinmod.BerlinMODBenchmark --csv &lt;berlinmod_instants.csv&gt; [--max N] [--only Q3]

@@ -2,10 +2,8 @@
 # docker-compose-sedona.yml
 #
 # HOW TO RUN :
-#   cd flink-processor
-#   mvn clean package
-#   cd ..
-#   docker build -f Dockerfile.sedona -t flink-processor-sedona flink-processor/
+#   mvn -Psedona clean package -DqueryMainClass=sedona.aisdata.SedonaQuery1_Main
+#   docker build -f Dockerfile.sedona -t flink-processor-sedona benchmark/
 #   docker-compose -f docker-compose-sedona.yml up -d
 #   docker logs -f flink-processor-sedona
 # ─────────────────────────────────────────────────────────────────────────────

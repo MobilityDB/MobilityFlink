@@ -116,7 +116,7 @@ restore_q8_files() {
   done
 }
 
-trap 'restore_q8_files; rm -f "$TMP_DOCKERFILE" 2>/dev/null || true' EXIT
+trap 'restore_q8_files; rm -f "${TMP_DF:-}" 2>/dev/null || true' EXIT
 
 echo ""
 info "Step 1/3: Build Maven (mvn clean package) ..."
