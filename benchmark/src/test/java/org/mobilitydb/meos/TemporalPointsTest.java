@@ -27,9 +27,9 @@ package org.mobilitydb.meos;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import functions.GeneratedFunctions;
-import java.time.OffsetDateTime;
 import java.util.List;
 import jnr.ffi.Pointer;
 import org.junit.jupiter.api.Test;
@@ -49,8 +49,8 @@ class TemporalPointsTest {
     void anInstantKeepsTheMillisecondOfItsEvent() {
         Pointer inst = TemporalPoints.tgeogpointInst(4.3658, 50.6456, EVENT_MS);
         assertNotNull(inst);
-        assertEquals(OffsetDateTime.parse("2024-08-01T13:52:28.123Z"),
-                GeneratedFunctions.temporal_start_timestamptz(inst));
+        assertTrue(GeneratedFunctions.temporal_eq(inst, GeneratedFunctions.tgeogpoint_in(
+                "POINT(4.3658 50.6456)@2024-08-01 13:52:28.123+00")));
         assertEquals(4326, GeneratedFunctions.tspatial_srid(inst));
     }
 
@@ -58,8 +58,8 @@ class TemporalPointsTest {
     void aGeometryInstantHasNoSrid() {
         Pointer inst = TemporalPoints.tgeompointInst(4.3658, 50.6456, EVENT_MS);
         assertNotNull(inst);
-        assertEquals(TemporalPoints.eventTime(EVENT_MS),
-                GeneratedFunctions.temporal_start_timestamptz(inst));
+        assertTrue(GeneratedFunctions.temporal_eq(inst, GeneratedFunctions.tgeompoint_in(
+                "POINT(4.3658 50.6456)@2024-08-01 13:52:28.123+00")));
         assertEquals(0, GeneratedFunctions.tspatial_srid(inst));
     }
 
@@ -72,7 +72,8 @@ class TemporalPointsTest {
                 interpType.DISCRETE);
         assertNotNull(seq);
         assertEquals(2, GeneratedFunctions.temporal_num_instants(seq));
-        assertEquals(OffsetDateTime.parse("2024-08-01T13:52:28.623Z"),
-                GeneratedFunctions.temporal_end_timestamptz(seq));
+        assertTrue(GeneratedFunctions.temporal_eq(seq, GeneratedFunctions.tgeogpoint_in(
+                "{POINT(4.3658 50.6456)@2024-08-01 13:52:28.123+00,"
+                        + " POINT(4.3659 50.6457)@2024-08-01 13:52:28.623+00}")));
     }
 }

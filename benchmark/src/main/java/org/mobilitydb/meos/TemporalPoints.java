@@ -26,6 +26,7 @@
 package org.mobilitydb.meos;
 
 import functions.GeneratedFunctions;
+import functions.MeosConvert;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -39,7 +40,7 @@ import functions.interpType;
  * Builds the temporal points of the benchmark events as MEOS values.
  *
  * <p>An event's time is its milliseconds from the Unix epoch as an {@link OffsetDateTime},
- * which JMEOS casts to a MEOS {@code TimestampTz} through {@code functions.MeosConvert},
+ * which {@link MeosConvert} casts to a MEOS {@code TimestampTz},
  * and its position is a point MEOS makes from the longitude and the latitude. No value passes
  * through text, so an instant keeps the millisecond of its event and the coordinates of its
  * position.
@@ -60,13 +61,15 @@ public final class TemporalPoints {
     /** The {@code tgeogpoint} instant at a longitude and a latitude in WGS84 at a time. */
     public static Pointer tgeogpointInst(double lon, double lat, long epochMillis) {
         return GeneratedFunctions.tpointinst_make(
-                GeneratedFunctions.geogpoint_make2d(WGS84, lon, lat), eventTime(epochMillis));
+                GeneratedFunctions.geogpoint_make2d(WGS84, lon, lat),
+                MeosConvert.toTimestampTz(eventTime(epochMillis)));
     }
 
     /** The {@code tgeompoint} instant at a planar point with no SRID at a time. */
     public static Pointer tgeompointInst(double x, double y, long epochMillis) {
         return GeneratedFunctions.tpointinst_make(
-                GeneratedFunctions.geompoint_make2d(0, x, y), eventTime(epochMillis));
+                GeneratedFunctions.geompoint_make2d(0, x, y),
+                MeosConvert.toTimestampTz(eventTime(epochMillis)));
     }
 
     /**
