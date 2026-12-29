@@ -47,6 +47,7 @@ import org.mobilitydb.flink.sql.types.TInt;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -263,6 +264,40 @@ class GeneratedSqlSurfaceTest {
         assertEquals(1, pairs.size());
         assertEquals(1, pairs.get(0).getField(0));
         assertEquals(2, pairs.get(0).getField(1));
+    }
+
+    /**
+     * A call leaving out the time origin answers the one stating the Monday 2000-01-03, the
+     * origin of a width of days: '-infinity', the default of the signature in MobilityDB, which
+     * reaches MEOS as it is, no Flink timestamp or date stating it.
+     */
+    @Test
+    void aCallLeavingOutTheTimeOriginTakesTheOneOfItsWidth() throws Exception {
+        String ts = "TO_TIMESTAMP_LTZ(992390400000, 3)";     // 2001-06-13
+        String origin = "TO_TIMESTAMP_LTZ(946857600000, 3)"; // 2000-01-03
+        String week = "INTERVAL '7' DAY";
+        assertEquals("{2@2020-01-02 00:00:00+00}",
+                scalar("SELECT asText(tsample(" + tfloat + ", INTERVAL '2' DAY))"));
+        assertEquals("[2001-06-11 00:00:00+00, 2001-06-18 00:00:00+00)",
+                scalar("SELECT asText(getBin(" + ts + ", " + week + "))"));
+        assertEquals("[2001-06-11, 2001-06-18)",
+                scalar("SELECT asText(getBin(DATE '2001-06-13', " + week + "))"));
+        String tint = "tintFromHexWKB('" + TInt.encode(GeneratedFunctions.tint_in(
+                "[1@2020-01-01 00:00:00+00, 2@2020-01-02 00:00:00+00, 1@2020-01-20 00:00:00+00]"))
+                + "')";
+        String days = "tfloatFromHexWKB('" + TFloat.encode(GeneratedFunctions.tfloat_in(
+                "[1@2020-01-01 00:00:00+00, 20@2020-01-20 00:00:00+00]")) + "')";
+        String trip = tgeompoint("[Point(0 0)@2020-01-01, Point(9 9)@2020-01-20]");
+        for (String call : new String[] {
+                "tsample(" + days + ", " + week, "tprecision(" + days + ", " + week,
+                "tprecision(" + ts + ", " + week, "timeBins(" + tint + ", " + week,
+                "timeSplit(" + tint + ", " + week, "timeSplit(" + trip + ", " + week,
+                "timeBoxes(" + days + ", " + week, "timeBoxes(" + trip + ", " + week,
+                "getStboxTimeTile(" + ts + ", " + week, "getTBoxTimeTile(" + ts + ", " + week}) {
+            Row r = rows("SELECT " + call + ", " + origin + "), " + call + ")").get(0);
+            assertNotNull(r.getField(0), call);
+            assertTrue(Row.of(r.getField(0)).equals(Row.of(r.getField(1))), call + " " + r);
+        }
     }
 
     @Test
