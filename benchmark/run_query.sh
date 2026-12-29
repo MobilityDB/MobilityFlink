@@ -119,7 +119,7 @@ restore_q8_files() {
 trap 'restore_q8_files; rm -f "$TMP_DOCKERFILE" 2>/dev/null || true' EXIT
 
 echo ""
-info "Step 1/3: Build Maven (mvn clean package) ..."
+info "Step 1/3: Build Maven (the binding and the benchmark) ..."
 
 if [[ "$QUERY_NUM" != "8" ]]; then
   info "Temporarily masking Query8 files (temporal_extended_kalman_filter not available before the patch)..."
@@ -129,7 +129,10 @@ if [[ "$QUERY_NUM" != "8" ]]; then
   fi
 fi
 
-if ! mvn clean package -DqueryMainClass="${CLASS}" -q; then
+# The benchmark module depends on the binding module, so Maven builds the two from the root of the
+# repository. Their tests load libmeos from MEOS_LIB_DIR, /usr/local/lib unless it is set.
+if ! mvn -f .. -pl benchmark -am clean package -Dmeos.lib.dir="${MEOS_LIB_DIR:-/usr/local/lib}" \
+    -DqueryMainClass="${CLASS}" -q; then
   error "Maven build failed."
   exit 1
 fi
