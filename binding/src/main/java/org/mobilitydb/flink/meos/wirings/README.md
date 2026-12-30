@@ -18,6 +18,13 @@ of events.
 Each wiring takes a serializable lambda that calls a generated method, so it
 serves every method of its tier with no registration per method.
 
+A null event follows the rule of MobilityDB for a NULL value, and no lambda
+receives one. Where the events are rows, in the bounded-state tier, a null event
+is skipped and the state stays as it is. Where the event is an argument, a map
+answers null, a filter drops the event and a join emits nothing. A window of
+Flink holds no null event and raises an error on one, so a program drops the
+null events before its window, with `stream.filter(Objects::nonNull)`.
+
 ## Flink SQL
 
 These wirings serve programs over the DataStream API. In Flink SQL the

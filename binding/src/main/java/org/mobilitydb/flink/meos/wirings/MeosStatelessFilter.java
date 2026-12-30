@@ -92,6 +92,7 @@ public final class MeosStatelessFilter<IN> extends RichFilterFunction<IN> {
 
     @Override
     public boolean filter(IN event) throws Exception {
-        return predicate.test(event);
+        // The predicate of a null event is null, which a filter does not keep, as in SQL
+        return event != null && predicate.test(event);
     }
 }

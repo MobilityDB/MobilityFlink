@@ -114,6 +114,10 @@ public final class MeosCrossStreamJoin<L, R, OUT>
     public void processElement(L left, R right,
                                 ProcessJoinFunction<L, R, OUT>.Context context,
                                 Collector<OUT> out) throws Exception {
+        // A null side has no answer to emit, as a function of MobilityDB answers NULL to a NULL argument
+        if (left == null || right == null) {
+            return;
+        }
         ContextLike ctx = new ContextLike() {
             @Override public long getLeftTimestamp() { return context.getLeftTimestamp(); }
             @Override public long getRightTimestamp() { return context.getRightTimestamp(); }
