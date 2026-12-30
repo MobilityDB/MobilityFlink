@@ -89,13 +89,10 @@ The `BerlinMODQ3Main` entry point uses:
 
 ## Predicate implementation
 
-The scaffold today uses a pure-Java great-circle (Haversine) distance check in
-[`Haversine`](../benchmark/src/main/java/berlinmod/Haversine.java). This
-matches the predicate semantics of the MEOS `edwithin_tgeo_geo` operator (the
-same call used by `MobilityNebula/Queries/Query1.yaml`), so swapping the
-predicate body for a JMEOS-bridged `edwithin_tgeo_geo` call is a one-line
-change once the JMEOS surface for that operator is verified — it is marked
-`TODO(meos)` in each form's class.
+The three forms call `dwithinMetres` of
+[`MEOSBridge`](../benchmark/src/main/java/berlinmod/MEOSBridge.java), which
+answers the MEOS `edwithin_tgeo_geo` of the position of the event and `P`, in
+metres on the WGS84 spheroid.
 
 ## Companion producer
 
