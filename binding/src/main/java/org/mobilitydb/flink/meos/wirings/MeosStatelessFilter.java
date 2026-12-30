@@ -36,15 +36,13 @@ import java.io.Serializable;
  * predicate-shaped sibling of {@link MeosStatelessMap}.
  *
  * <p>Wraps any {@code MeosOps*.f(...)} call that returns {@code boolean}
- * (or {@code int} interpreted as a 0/1 flag, common in JMEOS' int-coded
- * predicates) and whose streaming tier is {@code stateless} (per
- * {@code tools/codegen/meos-ops-manifest.json}) as a Flink
+ * (or {@code int}, 1 for true, as the ever and always predicates of MEOS
+ * do) from one event alone as a Flink
  * {@link FilterFunction}. No per-key state; each event filtered
  * independently.
  *
  * <p><b>Typical usage</b>: scalar-predicate filter against the
- * generated {@code MeosOpsFreeCore.overlaps_tbox_tbox} (tier =
- * {@code stateless}):
+ * generated {@code MeosOpsFreeCore.overlaps_tbox_tbox}:
  *
  * <pre>{@code
  * DataStream<TbiePair> in = ...;
@@ -53,15 +51,13 @@ import java.io.Serializable;
  *         pair -> MeosOpsFreeCore.overlaps_tbox_tbox(pair.a, pair.b)));
  * }</pre>
  *
- * <p>For int-coded predicates (JMEOS returns {@code int} for some MEOS
- * predicates rather than {@code boolean}), use
- * {@link #fromIntPredicate}:
+ * <p>For a predicate that returns {@code int}, use {@link #fromIntPredicate}:
  *
  * <pre>{@code
- * DataStream<StboxPair> in = ...;
- * DataStream<StboxPair> adj = in.filter(
+ * DataStream<TripRegion> in = ...;
+ * DataStream<TripRegion> crossing = in.filter(
  *     MeosStatelessFilter.fromIntPredicate(
- *         pair -> MeosOpsFreeGeo.adjacent_stbox_stbox(pair.a, pair.b)));
+ *         pair -> MeosOpsFreeGeo.eintersects_tgeo_geo(pair.trip, pair.region)));
  * }</pre>
  *
  * @param <IN> the record type being filtered

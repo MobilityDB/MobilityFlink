@@ -60,8 +60,7 @@ import java.io.Serializable;
  * per-window.
  *
  * <p><b>Typical usage</b> — per-vehicle per-tumbling-window
- * trajectory length via {@code MeosOpsTPoint.tpoint_length} (tier
- * = {@code windowed}):
+ * trajectory length via {@code MeosOpsTPoint.tpoint_length}:
  *
  * <pre>{@code
  * DataStream<VehiclePoint> events = ...;     // (vehicleId, lon, lat, timestamp)
@@ -72,7 +71,7 @@ import java.io.Serializable;
  *     .process(new MeosWindowedAggregate<Integer, VehiclePoint, VehicleLength, TimeWindow>(
  *         (window, events, ctx) -> {
  *             Pointer trajectory = buildTrajectoryFromPoints(events);  // adopter helper
- *             double length = MeosOpsTPoint.tpoint_length(trajectory);
+ *             double length = MeosOpsTPoint.tpoint_length(trajectory, true);
  *             return new VehicleLength(ctx.getCurrentKey(), window.getStart(), length);
  *         }));
  * }</pre>
@@ -81,10 +80,6 @@ import java.io.Serializable;
  * the window is complete (via watermark), it invokes the lambda once
  * with the full iterable, the window metadata, and a context giving
  * access to the key. The adopter returns a single output value.
- *
- * <p><b>Coverage</b>: 161 of the 2,097 emitted methods (~8%) qualify
- * as {@code windowed} per the v4 baseline — all of them wrappable
- * through this single class.
  *
  * @param <K>   the key type
  * @param <IN>  the input event type within the window

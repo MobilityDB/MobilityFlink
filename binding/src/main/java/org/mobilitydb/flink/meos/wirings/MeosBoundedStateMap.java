@@ -76,13 +76,13 @@ import java.io.Serializable;
  * DataStream<RunningTbox> out = in
  *     .keyBy(VehicleTbox::vehicleId)
  *     .process(new MeosBoundedStateMap<Integer, VehicleTbox, RunningTbox>(
- *         /* serialize *(/   ptr -> MeosOpsTBox.tbox_as_wkb(ptr, (byte) 4).array(),
- *         /* deserialize *(/ bytes -> MeosOpsTBox.tbox_from_wkb(Pointer.wrap(...), bytes.length),
+ *         /* serialize *(/   ptr -> MeosOpsTBox.asText(ptr, 6).getBytes(StandardCharsets.UTF_8),
+ *         /* deserialize *(/ bytes -> MeosOpsTBox.tboxFromText(new String(bytes, StandardCharsets.UTF_8)),
  *         /* step *(/        (prev, evt) -> {
  *             Pointer eventTbox = evt.toMeosTbox();
  *             Pointer merged = (prev == null) ? eventTbox
- *                                              : MeosOpsFreeCore.union_tbox_tbox(prev, eventTbox);
- *             RunningTbox result = new RunningTbox(evt.vehicleId(), MeosOpsTBox.tbox_as_hexwkb(merged, (byte) 4, null));
+ *                                              : MeosOpsFreeCore.union_tbox_tbox(prev, eventTbox, false);
+ *             RunningTbox result = new RunningTbox(evt.vehicleId(), MeosOpsTBox.tbox_as_hexwkb(merged, (byte) 4));
  *             return new MeosStep<>(merged, result);
  *         }));
  * }</pre>
@@ -91,12 +91,6 @@ import java.io.Serializable;
  * state); the wiring handles that case by skipping the
  * {@code deserialize} call. On subsequent events, the state is
  * re-hydrated, mutated, re-serialized.
- *
- * <p><b>Coverage</b>: bounded-state is the second-largest tier in the
- * v4 baseline (797 of 2,097 emitted methods — 513 OO-classified + 284
- * free-fn). Any of them can be wrapped through this single class —
- * adopters provide the three lambdas, the wiring handles all of the
- * Flink state plumbing.
  *
  * <p><b>State serializer</b>: this implementation uses Flink's built-in
  * {@code byte[]} primitive-array serializer (no custom Kryo / Avro / Pojo
