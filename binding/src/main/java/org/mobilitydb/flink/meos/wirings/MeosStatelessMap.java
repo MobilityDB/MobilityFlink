@@ -92,6 +92,7 @@ public final class MeosStatelessMap<IN, OUT> extends RichMapFunction<IN, OUT> {
 
     @Override
     public OUT map(IN event) throws Exception {
-        return call.apply(event);
+        // A null argument answers null, as a function of MobilityDB answers NULL
+        return event == null ? null : call.apply(event);
     }
 }

@@ -117,7 +117,7 @@ public final class MeosBoundedStateMap<K, IN, OUT>
         Pointer fromBytes(byte[] bytes) throws Exception;
     }
 
-    /** Per-event step: (prior MEOS handle, event) → (new handle, output). */
+    /** Per-event step: (prior MEOS handle, event) → (new handle, output). The event is never null. */
     @FunctionalInterface
     public interface MeosStepFn<IN, OUT> extends Serializable {
         MeosStep<OUT> apply(Pointer prior, IN event) throws Exception;
@@ -161,6 +161,10 @@ public final class MeosBoundedStateMap<K, IN, OUT>
     public void processElement(IN event,
                                 KeyedProcessFunction<K, IN, OUT>.Context ctx,
                                 Collector<OUT> out) throws Exception {
+        // A null event is skipped, as an aggregate of MobilityDB skips a NULL row: the state stays as it is
+        if (event == null) {
+            return;
+        }
         byte[] priorBytes = handleState.value();
         Pointer prior = (priorBytes == null) ? null : deserialize.fromBytes(priorBytes);
 
