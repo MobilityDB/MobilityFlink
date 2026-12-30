@@ -59,6 +59,10 @@ class AggregatesCatalogTest {
 
     private static TableEnvironment tEnv;
 
+    /** The environment of the append aggregates, which take their rows in the order of their time:
+     * one task reads the rows in the order the query lists them. */
+    private static TableEnvironment ordered;
+
     @BeforeAll
     static void init() throws URISyntaxException {
         // The point cloud values name pcid 1, three dimensions of type double, which the document
@@ -67,16 +71,25 @@ class AggregatesCatalogTest {
                 .getResource("/pointcloud_schemas.xml").toURI()).toString());
         // A batch job of two phases, so the combine joins the partial states of the rows, the
         // job of the batch half of GeneratedSqlSurfaceTest
-        tEnv = TableEnvironment.create(EnvironmentSettings.inBatchMode());
-        tEnv.getConfig().set("table.optimizer.agg-phase-strategy", "TWO_PHASE");
-        tEnv.getConfig().setLocalTimeZone(ZoneId.of("UTC"));
-        MobilityFlinkSql.registerAll(tEnv);
+        tEnv = environment();
+        ordered = environment();
+        ordered.getConfig().set("parallelism.default", "1");
+        ordered.getConfig().set("table.exec.resource.default-parallelism", "1");
+    }
+
+    private static TableEnvironment environment() {
+        TableEnvironment env = TableEnvironment.create(EnvironmentSettings.inBatchMode());
+        env.getConfig().set("table.optimizer.agg-phase-strategy", "TWO_PHASE");
+        env.getConfig().setLocalTimeZone(ZoneId.of("UTC"));
+        MobilityFlinkSql.registerAll(env);
+        return env;
     }
 
     /** The last row of the query, a grouped query's final answer. */
     private static Row row(String sql) throws Exception {
         List<Row> out = new ArrayList<>();
-        try (CloseableIterator<Row> it = tEnv.executeSql(sql).collect()) {
+        TableEnvironment env = sql.contains("(append") ? ordered : tEnv;
+        try (CloseableIterator<Row> it = env.executeSql(sql).collect()) {
             it.forEachRemaining(out::add);
         }
         return out.get(out.size() - 1);
@@ -93,7 +106,23 @@ class AggregatesCatalogTest {
     /** A case of #OVERLOADS: the expression it answers and the rows it aggregates. */
     private static final Pattern CASE = Pattern.compile("SELECT (.*?) FROM (\\(.*\\))", Pattern.DOTALL);
 
-    /** The answer of each query of #OVERLOADS, or the exception it raised. */
+    /** The rows of a query: the list of its VALUES. */
+    private static final Pattern ROWS = Pattern.compile("\\(VALUES (.*?)\\) AS t\\(s\\)", Pattern.DOTALL);
+
+    private static final String NULL_ROW = "(CAST(NULL AS VARCHAR))";
+
+    /** The query over its rows with a NULL row before the first and one after the last. */
+    private static String amongNullRows(String sql) {
+        return ROWS.matcher(sql).replaceAll("(VALUES " + NULL_ROW + ", $1, " + NULL_ROW + ") AS t(s)");
+    }
+
+    /** The query over NULL rows alone. */
+    private static String overNullRowsAlone(String sql) {
+        return ROWS.matcher(sql).replaceAll("(VALUES " + NULL_ROW + ", " + NULL_ROW + ") AS t(s)");
+    }
+
+    /** The answer of each query of #OVERLOADS, over its rows, among NULL rows and over NULL rows
+     * alone, or the exception it raised. */
     private static Map<String, Object> answers;
 
     /** The answers of the queries of #OVERLOADS, the queries over the same rows evaluated as the
@@ -106,21 +135,29 @@ class AggregatesCatalogTest {
         }
         Map<String, List<String>> bySource = new LinkedHashMap<>();
         for (String[] c : OVERLOADS) {
-            Matcher m = CASE.matcher(c[1]);
-            bySource.computeIfAbsent(m.matches() ? m.group(2) : c[1], k -> new ArrayList<>()).add(c[1]);
+            for (String q : new String[] {c[1], amongNullRows(c[1]), overNullRowsAlone(c[1])}) {
+                Matcher m = CASE.matcher(q);
+                String source = m.matches() ? m.group(2) : q;
+                // the append aggregates run in an environment of their own (#row)
+                String key = q.contains("(append") ? "append " + source : source;
+                bySource.computeIfAbsent(key, k -> new ArrayList<>()).add(q);
+            }
         }
         answers = new HashMap<>();
         for (Map.Entry<String, List<String>> e : bySource.entrySet()) {
             List<String> qs = e.getValue();
             if (qs.size() > 1) {
                 List<String> exprs = new ArrayList<>();
+                Matcher rows = CASE.matcher(qs.get(0));
+                rows.matches();
+                String source = rows.group(2);
                 for (String q : qs) {
                     Matcher m = CASE.matcher(q);
                     m.matches();
                     exprs.add(m.group(1));
                 }
                 try {
-                    Row r = row("SELECT " + String.join(", ", exprs) + " FROM " + e.getKey());
+                    Row r = row("SELECT " + String.join(", ", exprs) + " FROM " + source);
                     for (int i = 0; i < qs.size(); i++) {
                         answers.put(qs.get(i), r.getField(i));
                     }
@@ -616,7 +653,7 @@ class AggregatesCatalogTest {
             "SELECT rasterAsHexWKB(rasterUnion(v, 1, 'SUM'), 'NDR') FROM (SELECT rasterFromHexWKB(s) AS v FROM (VALUES ('0100000200000000000000F03F000000000000F0BF0000000000000000000000000000084000000000000000000000000000000000110F0000030003004A003C1CC60000803F000000400000404000008040003C1CC60000C0400000E04000000041000010410600000A0014001E00280032003C00460050005A00'), ('0100000200000000000000F03F000000000000F0BF0000000000000840000000000000084000000000000000000000000000000000110F0000030003004A003C1CC60000803F000000400000404000008040003C1CC60000C0400000E04000000041000010410600000A0014001E00280032003C00460050005A00')) AS t(s))",
             "0100000100000000000000F03F000000000000F0BF0000000000000000000000000000084000000000000000000000000000000000110F0000060003004A003C1CC60000803F00000040000040400000803F000000400000404000008040003C1CC60000C04000008040003C1CC60000C0400000E04000000041000010410000E0400000004100001041"},
         {"sameAlignmentAgg(raster)",
-            "SELECT CASE WHEN sameAlignmentAgg(v) THEN 'true' ELSE 'false' END FROM (SELECT rasterFromHexWKB(s) AS v FROM (VALUES ('0100000200000000000000F03F000000000000F0BF0000000000000000000000000000084000000000000000000000000000000000110F0000030003004A003C1CC60000803F000000400000404000008040003C1CC60000C0400000E04000000041000010410600000A0014001E00280032003C00460050005A00'), ('0100000200000000000000F03F000000000000F0BF0000000000000840000000000000084000000000000000000000000000000000110F0000030003004A003C1CC60000803F000000400000404000008040003C1CC60000C0400000E04000000041000010410600000A0014001E00280032003C00460050005A00')) AS t(s))",
+            "SELECT CASE WHEN sameAlignmentAgg(v) THEN 'true' WHEN NOT sameAlignmentAgg(v) THEN 'false' END FROM (SELECT rasterFromHexWKB(s) AS v FROM (VALUES ('0100000200000000000000F03F000000000000F0BF0000000000000000000000000000084000000000000000000000000000000000110F0000030003004A003C1CC60000803F000000400000404000008040003C1CC60000C0400000E04000000041000010410600000A0014001E00280032003C00460050005A00'), ('0100000200000000000000F03F000000000000F0BF0000000000000840000000000000084000000000000000000000000000000000110F0000030003004A003C1CC60000803F000000400000404000008040003C1CC60000C0400000E04000000041000010410600000A0014001E00280032003C00460050005A00')) AS t(s))",
             "true"},
         {"setUnionAgg(cbuffer)",
             "SELECT asText(setUnionAgg(v), 6) FROM (SELECT cbufferFromText(s) AS v FROM (VALUES ('Cbuffer(Point(1 1),0.5)'), ('Cbuffer(Point(2 2),0.5)')) AS t(s))",
@@ -982,13 +1019,30 @@ class AggregatesCatalogTest {
     @TestFactory
     Stream<DynamicTest> theOverloadAnswersWhatMobilityDBAnswers() {
         return Stream.of(OVERLOADS)
-            .map(c -> DynamicTest.dynamicTest(c[0], () -> {
-                Object a = answers().get(c[1]);
-                if (a instanceof Exception) {
-                    throw (Exception) a;
-                }
-                assertEquals(c[2], a);
-            }));
+            .map(c -> DynamicTest.dynamicTest(c[0], () -> assertEquals(c[2], answered(c[1]))));
+    }
+
+    /** An aggregate skips a NULL row: among NULL rows it answers what it answers without them. */
+    @TestFactory
+    Stream<DynamicTest> theOverloadSkipsANullRow() {
+        return Stream.of(OVERLOADS)
+            .map(c -> DynamicTest.dynamicTest(c[0], () -> assertEquals(c[2], answered(amongNullRows(c[1])))));
+    }
+
+    /** An aggregate over NULL rows alone has nothing to answer from: it answers NULL. */
+    @TestFactory
+    Stream<DynamicTest> theOverloadOverNullRowsAloneIsNull() {
+        return Stream.of(OVERLOADS)
+            .map(c -> DynamicTest.dynamicTest(c[0], () -> assertEquals(null, answered(overNullRowsAlone(c[1])))));
+    }
+
+    /** The answer #answers holds for a query, raising the exception the query raised. */
+    private static Object answered(String sql) throws Exception {
+        Object a = answers().get(sql);
+        if (a instanceof Exception) {
+            throw (Exception) a;
+        }
+        return a;
     }
 
     /** Each overload of summaryStatsAgg: its query over the two rasters of the raster cases
