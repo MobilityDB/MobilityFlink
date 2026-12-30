@@ -38,8 +38,8 @@ import java.io.Serializable;
  * pre-keyed by the same K, time-bounded match window". Canonical
  * examples are spatial-relations between two trajectories
  * ({@code edwithin_tgeo_tgeo}, {@code eintersects_tgeo_tgeo}) and
- * distance functions on two temporals
- * ({@code nad_tgeo_tgeo}, {@code mindistance_tgeo_tgeo}).
+ * the nearest approach distance of two temporal points
+ * ({@code nad_tgeo_tgeo}).
  *
  * <p>Wraps any cross-stream MeosOps call as a Flink
  * {@link ProcessJoinFunction} (the operator backing
@@ -50,7 +50,7 @@ import java.io.Serializable;
  *
  * <p><b>Typical usage</b> — per-vehicle-pair "did they come within
  * 100m of each other in the last 5 minutes?" via
- * {@code MeosOpsFreeGeo.edwithin_tgeo_tgeo} (tier = {@code cross-stream}):
+ * {@code MeosOpsFreeGeo.edwithin_tgeo_tgeo}:
  *
  * <pre>{@code
  * KeyedStream<VehiclePosition, Integer> a = streamA.keyBy(VehiclePosition::regionId);
@@ -81,13 +81,6 @@ import java.io.Serializable;
  * matched left + right events and a slim context exposing the
  * left/right timestamps (the bits a MEOS cross-stream call typically
  * needs), keeping the wiring lambda free of Flink internals.
- *
- * <p><b>Coverage</b>: 140 of the 2,097 emitted methods (~7%) qualify
- * as {@code cross-stream} per the v4 baseline — all of them wrappable
- * through this single class. With this PR, every streamable tier in
- * the baseline has a generic wiring class; 1,957 of 2,097 (93%) of
- * the generated MeosOps* methods are wirable through 4 classes
- * without per-method registration.
  *
  * @param <L>   the left-stream event type
  * @param <R>   the right-stream event type

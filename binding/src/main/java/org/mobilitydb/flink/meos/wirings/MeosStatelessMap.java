@@ -34,10 +34,8 @@ import java.io.Serializable;
  * DataStream wiring for the {@code stateless} streaming tier of the
  * generated {@code org.mobilitydb.meos.MeosOps*} facades.
  *
- * <p>Wraps any {@code MeosOps*.f(...)} call whose streaming tier is
- * {@code stateless} (per {@code tools/codegen/meos-ops-manifest.json}
- * or {@code meos-ops-free-manifest.json}) as a Flink
- * {@link MapFunction}. No per-key state is allocated; each event is
+ * <p>Wraps any {@code MeosOps*.f(...)} call that answers from one event
+ * alone as a Flink {@link MapFunction}. No per-key state is allocated; each event is
  * mapped independently. The wrapped call:
  *
  * <ul>
@@ -51,8 +49,7 @@ import java.io.Serializable;
  *
  * <p><b>Typical usage</b>: register a stateless MEOS predicate / arithmetic
  * call as a per-event map step in a DataStream pipeline. Example with
- * the generated {@code MeosOpsFreeCore.overlaps_tbox_tbox} (tier =
- * {@code stateless}, per the codegen manifest):
+ * the generated {@code MeosOpsFreeCore.overlaps_tbox_tbox}:
  *
  * <pre>{@code
  * DataStream<TbiePair> in = ...;            // (tboxA, tboxB)
@@ -60,11 +57,6 @@ import java.io.Serializable;
  *     new MeosStatelessMap<>(
  *         pair -> MeosOpsFreeCore.overlaps_tbox_tbox(pair.a, pair.b)));
  * }</pre>
- *
- * <p><b>Tier coverage</b>: as of the codegen state on the parent PR,
- * 804 of the 2,097 generated methods are {@code stateless} (92 OO-
- * classified + 712 free-fn). Any of those can be wrapped through this
- * single class without per-method boilerplate.
  *
  * <p><b>Coexistence with {@code berlinmod.MEOSBridge}</b>: this is the
  * <i>low-level catalog-shaped</i> wiring; {@code MEOSBridge} stays as
