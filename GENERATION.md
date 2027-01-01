@@ -28,14 +28,19 @@ writes it, and how MobilityFlink meets each part of it.
   `build-helper` adds it as a source root.
 - The Flink SQL surface. `--engine flink-sql` emits one Flink function per SQL name the catalog states
   (a signature's `sqlName`, else the function's `@sqlfn`), each overload an `eval` method, and one RAW
-  type per MEOS value type the signatures use. A MEOS value crosses Flink as the serialized form its
-  catalog codec writes, its WKB bytes where the catalog states the byte codec of its type, hex WKB
-  where it states only a WKB decoder and an `asHexWKB` encoder, and text otherwise, never as a native
-  pointer, so Flink can copy, checkpoint and group it. The serializer writes the length of the form
-  and its bytes, so a value of any size crosses. A SQL array argument stands for the C array the
+  type per MEOS value type the signatures use. A SQL array argument stands for the C array the
   catalog pairs with a count (`shape.inputArrays`), and the eval passes the length of the Flink array
-  as that count. A signature whose types the surface cannot carry (`Datum`, aggregate state, an array
-  element with no codec) is skipped and counted in the generator's report.
+  as that count. A signature whose types the surface cannot carry is skipped and counted in the
+  generator's report.
+
+  Spark and Flink carry a MEOS value in the same way. Each SQL type is one type of the engine, a
+  `RAW` type in Flink and a user-defined type in Spark, and both types hold the same bytes: the
+  memory image of the value where the catalog states one for its C type, its WKB for a cell, and
+  its text for a `box2d` and a `box3d`. A native pointer never crosses the engine, so Flink copies,
+  checkpoints and groups a value. An overload is chosen, and its result type with it, from the
+  types of the arguments while the engine plans the query. A name that Spark or Flink owns is
+  registered under the name the catalog states for it, `altSqlName` (`stboxRound`, `spanLower`), so
+  a query writes no quoted name, and every function has the same name in both engines.
 
   An aggregate of the catalog's `aggregates` section is one Flink `AggregateFunction` per SQL name,
   each overload an `accumulate` method, run from the public MEOS function of each role the aggregate
@@ -46,17 +51,13 @@ writes it, and how MobilityFlink meets each part of it.
   value of a type the surface holds or a base value, each further argument a value, an interval (the
   window of `wCount`), a text (the interpolation of `appendInstantAgg`) or a float. An aggregate
   stating no combine (`appendInstantAgg`, the `w*` window aggregates) folds its gathered rows in the
-  order of the start timestamp of its first argument (`temporal_start_timestamptz`). The aggregates
-  over rasters (`rasterUnion`, `sameAlignmentAgg`, `summaryStatsAgg`) take a type the surface does not
-  hold and are counted in the generator's report. An aggregate whose name a scalar function also
+  order they reach it, so the query states the order. An aggregate whose name a scalar function also
   carries is registered under the name the catalog states for it, `altSqlName` (`mergeAgg`,
   `tMinAgg`, `tAndAgg`), every other one under its own.
 
   `org.mobilitydb.flink.sql.MobilityFlinkSql.registerAll(tEnv)` registers every function as a
-  catalog function under its MobilityDB SQL name. A Flink built-in of the same name (`lower`,
-  `round`, `abs`, …) resolves before a catalog function, and a name Flink's parser reserves
-  (`overlaps`, `contains`, `union`, …) is written quoted, `` `overlaps`(a, b) ``. Maven
-  `generate-sources` runs the engine into `target/generated-sql`, beside the facades.
+  catalog function. Maven `generate-sources` runs the engine into `target/generated-sql`, beside the
+  facades.
 
   A SQL session that runs plain SQL, the SQL Client, the SQL Gateway or a table environment, loads
   the same functions with the binding jar on its classpath:
@@ -69,10 +70,9 @@ writes it, and how MobilityFlink meets each part of it.
   `META-INF/services/org.apache.flink.table.factories.Factory`, answers it with `MobilityDBModule`,
   which holds every function `registerAll` registers, read from that method, under the same names
   and with the same types. A module function is a system function, resolved module by module in the
-  order `SHOW MODULES` lists, after the `core` module that `LOAD MODULE` leaves first, so a name
-  `core` also holds (`lower`, `round`, `abs`, …) answers with the MobilityDB function once
-  `USE MODULES mobilitydb, core` lists the module first. A table environment holding the module may
-  also call `registerAll`, and answers alike.
+  order `SHOW MODULES` lists, and no function takes a name of the `core` module, so the order of the
+  two modules changes no answer. A table environment holding the module may also call `registerAll`,
+  and answers alike.
 - The inputs. CI stages the master-derived catalog to `tools/meos-idl.json` before the build; the
   catalog is gitignored, not committed. The JMEOS jar is built from JMEOS `main` in CI against that
   catalog and installed as `org.jmeos:meos:1.0`; the generator reads its raw-FFI surface. The
